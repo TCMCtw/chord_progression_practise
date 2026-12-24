@@ -241,7 +241,7 @@
         </div>
       </div>
       <div class="mic-hint" id="micHint"></div>
-      <div class="seq-status" id="seqStatus">按「開始」播放示範並開始偵測。</div>
+      <div class="seq-status" id="seqStatus">按「開始」練習；也可以先點聲部或「整個和弦」試聽。</div>
     </div>
     <div class="card">
       <button type="button" id="btnToggleConfigTable" class="btn btn-ghost btn-sm" onclick="toggleConfigTable()">📋 顯示全曲配置表</button>
@@ -1115,7 +1115,7 @@ const I18N = {
     howtoSteps:[
       '選一條和弦進行，再選調性 — 選完調就會直接進入練習畫面，預設從女高音（S）開始。',
       '在「你要唱：」列隨時切換要練習的聲部（S／A／T／B），不會中斷或重置練習進度。',
-      '用各聲部的 🔊／🔇 按鈕選擇要聽到哪些聲部，唱熟了就把自己的聲部關掉。',
+      '選完調性後不會自動播放。可以直接按「開始」聽預設的四個聲部，也可先用聲部按鈕試聽；試聽時選的聲部會用在接下來的練習。',
       '按「▶ 開始」：先倒數 4 拍，之後每個和弦 4 拍，依序唱完整條和弦進行。對準圖上的金色目標線來唱。',
     ],
     howtoTip:'音準說明：每個和弦的根音用十二平均律，三音、五音、七音以純律（純正比例）調音，與十二平均律的音分偏差會標在配置表與圖上。建議戴耳機練習，避免麥克風收到伴奏聲。',
@@ -1131,7 +1131,7 @@ const I18N = {
     micUnsupported:'此瀏覽器/環境不支援麥克風存取',
     micDenied:'你拒絕了麥克風權限，請到瀏覽器/系統設定重新允許',
     micNotFound:'找不到麥克風裝置', micNoPermission:'無法取得麥克風權限',
-    seqDefault:'按「開始」播放示範並開始偵測。',
+    seqDefault:'按「開始」練習；也可以先點聲部或「整個和弦」試聽。',
     micHint:'🎤 抓不到聲音？請先檢查瀏覽器網址列旁的麥克風權限，確認選到的是正確的輸入裝置（尤其接了藍牙耳機或外接麥克風時，很容易選錯）。',
     seqCountIn:'倒數 4 拍……',
     seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
@@ -1151,7 +1151,7 @@ const I18N = {
     howtoSteps:[
       'Pick a chord progression, then a key — you\'ll land straight in the practice screen, starting on Soprano (S) by default.',
       'Switch which part you\'re singing anytime from the "You sing:" row (S / A / T / B), without interrupting or resetting your progress.',
-      'Use each part\'s 🔊 / 🔇 button to choose which parts you hear — mute your own part once you know it.',
+      'After choosing a key, the app stays silent. Press "Start" to hear all four parts by default, or preview selected parts first. Your preview selection carries over into practice.',
       'Press "▶ Start": a 4-beat count-in, then 4 beats per chord through the whole progression. Line up with the gold target line on the chart.',
     ],
     howtoTip:'About the tuning: each chord\'s root is equal-tempered, while its third, fifth and seventh are tuned in just intonation. The offset from equal temperament is shown in the voicing table and on the chart. Headphones are recommended so the microphone doesn\'t pick up the accompaniment.',
@@ -1167,7 +1167,7 @@ const I18N = {
     micUnsupported:'Microphone access isn\'t supported in this browser/environment',
     micDenied:'Mic permission denied — please allow it again in your browser/system settings',
     micNotFound:'No microphone found', micNoPermission:'Unable to get microphone permission',
-    seqDefault:'Press "Start" to hear the progression and begin pitch detection.',
+    seqDefault:'Press "Start" to practice, or tap a voice part or "Full Chord" to preview it.',
     micHint:'🎤 Not picking up any sound? Check your browser\'s microphone permission (the icon in the address bar) and make sure the right input device is selected — this is easy to get wrong if you have Bluetooth headphones or an external mic connected.',
     seqCountIn:'Counting in 4 beats…',
     seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
@@ -1193,7 +1193,7 @@ let state = {
   lang:'zh', status:{key:'seqDefault',args:[]}, micStatus:{key:'micNotEnabled',kind:undefined}, judgeKey:null,
   progression:null, tonicOffset:null, targetPart:null,
   running:false, listening:false, chordIndex:0,
-  audioCtx:null, tones:{}, analyser:null, micStream:null, micSource:null,
+  audioCtx:null, tones:{}, previewMode:false, previewEpoch:0, analyser:null, micStream:null, micSource:null,
   rafId:null, lastProcess:0, missCount:0, lastGoodPoint:null, centsHistory:[], jumpCandidate:null,
   chartHistory:[], latestPoint:{voiced:false}, chartRafId:null, lastChartTick:0,
   inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, metronomeOn:true, loopOn:false, chartRange:null, nextClickTime:0,
@@ -1203,6 +1203,8 @@ const TRACE_MAX = 260;
 
 /* ====================== Screen navigation ====================== */
 function stopAllTones(){
+  state.previewMode = false;
+  state.previewEpoch++;
   const ctx = state.audioCtx;
   if(ctx){
     const tAudio = ctx.currentTime;
@@ -1250,27 +1252,23 @@ function renderKeyGrid(){
     wrap.appendChild(btn);
   });
 }
-async function selectKey(offset){
+function selectKey(offset){
   // Going straight from key selection into practice (no separate "choose voice part" step) —
   // default to Soprano the first time; a key change later keeps whatever part you're already
   // singing. You can switch parts anytime from the "你要唱" row on the practice screen itself.
   state.tonicOffset = offset;
   if(!state.targetPart) state.targetPart = 'S';
   state.chordIndex = 0;
-  state.playOn = { S:true, A:true, T:true, B:true }; // default all audible — toggle off individually once you know the parts
-  state.tones = {};
+  state.playOn = { S:true, A:true, T:true, B:true }; // default accompaniment after Start
   state.chartRange = computeFixedChartRange(state.progression, state.tonicOffset);
   document.getElementById('btnLoop').classList.toggle('on', state.loopOn);
   renderTargetSwitchRow();
   renderProgressRow();
-  renderVoiceToggleRow();
   renderPracticeHeader();
   goToScreen('screenPractice');
+  updateStatus('seqDefault');
+  renderVoiceToggleRow();
   resizeCanvas();
-  // actually start sounding the default-on parts (not just show them as "on") —
-  // this click is the user gesture that unlocks audio on mobile, so do it now.
-  const ctx = await ensureAudioCtx();
-  VOICE_ORDER.forEach(p=>{ if(state.playOn[p]) playPartTone(p, ctx); });
 }
 function renderPracticeHeader(){
   if(!state.targetPart || state.tonicOffset==null) return;
@@ -1429,18 +1427,21 @@ function renderConfigTable(){
 function renderVoiceToggleRow(){
   const wrap = document.getElementById('voiceToggleRow');
   if(!wrap) return;
+  const isOn = part => (state.running || state.previewMode) && state.playOn[part];
   wrap.innerHTML = '';
   VOICE_ORDER.forEach(part=>{
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(state.playOn[part]?' on':'')+(part===state.targetPart?' is-target':'');
-    btn.textContent = (state.playOn[part]?'🔊 ':'🔇 ')+part+(part===state.targetPart?t('you'):'');
+    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(isOn(part)?' on':'')+(part===state.targetPart?' is-target':'');
+    btn.setAttribute('aria-pressed', String(isOn(part)));
+    btn.textContent = (isOn(part)?'🔊 ':'🔇 ')+part+(part===state.targetPart?t('you'):'');
     btn.onclick = ()=>togglePartPlay(part);
     wrap.appendChild(btn);
   });
   const chordBtn = document.getElementById('btnPlayChord');
   if(chordBtn){
-    const allOn = VOICE_ORDER.every(p=>state.playOn[p]);
+    const allOn = VOICE_ORDER.every(isOn);
+    chordBtn.setAttribute('aria-pressed', String(allOn));
     chordBtn.classList.toggle('on', allOn);
     chordBtn.textContent = (allOn?'🔊 ':'🔉 ')+t('fullChord');
   }
@@ -1460,23 +1461,29 @@ function stopPartTone(part, ctx){
   fadeStop(state.tones[part], ctx, ctx.currentTime+0.02);
   delete state.tones[part];
 }
-async function togglePartPlay(part){
-  state.playOn[part] = !state.playOn[part];
+async function syncSelectedTones(){
   renderVoiceToggleRow();
-  // works whether or not practice is "running" — lets the user preview any voice's pitch
-  // beforehand, not just while a chord is actively counting down.
+  const epoch = state.previewEpoch;
   const ctx = await ensureAudioCtx();
-  if(state.playOn[part]) playPartTone(part, ctx); else stopPartTone(part, ctx);
-}
-async function toggleWholeChord(){
-  const allOn = VOICE_ORDER.every(p=>state.playOn[p]);
-  const turnOn = !allOn;
-  const ctx = await ensureAudioCtx();
+  if(epoch!==state.previewEpoch) return;
   VOICE_ORDER.forEach(p=>{
-    state.playOn[p] = turnOn;
-    if(turnOn) playPartTone(p, ctx); else stopPartTone(p, ctx);
+    if(state.playOn[p]) playPartTone(p, ctx); else stopPartTone(p, ctx);
   });
-  renderVoiceToggleRow();
+}
+function togglePartPlay(part){
+  if(!state.running && !state.previewMode){
+    // Before Start, the first voice button is a solo preview, not an auto-play chord.
+    state.previewMode = true;
+    VOICE_ORDER.forEach(p=>{ state.playOn[p] = false; });
+  }
+  state.playOn[part] = !state.playOn[part];
+  return syncSelectedTones();
+}
+function toggleWholeChord(){
+  const turnOn = !(state.running || state.previewMode) || !VOICE_ORDER.every(p=>state.playOn[p]);
+  if(!state.running) state.previewMode = true;
+  VOICE_ORDER.forEach(p=>{ state.playOn[p] = turnOn; });
+  return syncSelectedTones();
 }
 function renderProgressRow(){
   const wrap = document.getElementById('progressRow');
@@ -1587,6 +1594,7 @@ async function startPractice(){
   await ensureMicStream();
   state.chartHistory = []; state.latestPoint = {voiced:false}; state.inTuneStreak = 0; state.chordIndex = 0;
   state.running = true;
+  renderVoiceToggleRow();
   document.getElementById('btnStart').disabled = true;
   document.getElementById('btnStop').disabled = false;
   document.getElementById('btnMicToggle').disabled = true;
@@ -1742,6 +1750,8 @@ function stopAll(finishedTake=false){
   stopAllTones();
   state.running = false;
   stopListening();
+  if(state.targetPart) renderVoiceToggleRow();
+  updateStatus('seqDefault');
   document.getElementById('btnStart').disabled = false;
   document.getElementById('btnStop').disabled = true;
   document.getElementById('btnMicToggle').disabled = true;
