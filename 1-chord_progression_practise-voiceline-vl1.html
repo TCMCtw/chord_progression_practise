@@ -282,7 +282,7 @@
   <footer>
     <span id="txtFooter1"></span><br>
     <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
-    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span><span id="countDiagVersion">v1.0-vl1-count-diag</span></span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span><span id="countDiagVersion">v1.0-vl1-count-2</span></span><br>
     <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
   </footer>
 </div>
@@ -1137,6 +1137,8 @@ const I18N = {
     micHint:'🎤 抓不到聲音？請先檢查瀏覽器網址列旁的麥克風權限，確認選到的是正確的輸入裝置（尤其接了藍牙耳機或外接麥克風時，很容易選錯）。',
     countDiagDownload:'下載診斷記錄', countDiagHint:'按一次開始，聽到第一個和弦後下載。只記時間，不錄音。',
     seqAudioWarmup:'正在準備音訊，接著倒數 4 拍……',
+    seqAudioWaiting:'音訊暫停，正在等拍子恢復……',
+    seqAudioRetry:'音訊尚未穩定。請再按一次「開始」。',
     seqCountIn:'倒數 4 拍……',
     seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
     seqDone:'這條和弦進行唱完了。可以再按「開始」重來一次。',
@@ -1175,6 +1177,8 @@ const I18N = {
     micHint:'🎤 Not picking up any sound? Check your browser\'s microphone permission (the icon in the address bar) and make sure the right input device is selected — this is easy to get wrong if you have Bluetooth headphones or an external mic connected.',
     countDiagDownload:'Download timing log', countDiagHint:'Press Start once, then download after the first chord. Timing only. No audio is recorded.',
     seqAudioWarmup:'Getting audio ready, then a 4-beat count-in…',
+    seqAudioWaiting:'Audio paused. Waiting for the count-in to continue…',
+    seqAudioRetry:'Audio did not settle. Press Start again to retry.',
     seqCountIn:'Counting in 4 beats…',
     seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
     seqDone:'Progression complete. Press "Start" to go again.',
@@ -1202,7 +1206,7 @@ let state = {
   audioCtx:null, tones:{}, previewMode:false, previewEpoch:0, analyser:null, micStream:null, micSource:null,
   rafId:null, lastProcess:0, missCount:0, lastGoodPoint:null, centsHistory:[], jumpCandidate:null,
   chartHistory:[], latestPoint:{voiced:false}, chartRafId:null, lastChartTick:0,
-  inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, countInLabelTimer:null, practiceClicks:new Set(), metronomeOn:true, loopOn:false, chartRange:null, nextClickTime:0,
+  inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, preparing:false, practiceEpoch:0, countClockWatch:null, practiceClicks:new Set(), metronomeOn:true, loopOn:false, chartRange:null, nextClickTime:0,
 };
 const TOLERANCE = 6;
 const TRACE_MAX = 260;
@@ -1381,7 +1385,7 @@ function renderConfigTable(){
   containers.forEach(wrap=>{
     wrap.addEventListener('pointerdown', async (e)=>{
       const target = findTarget(e);
-      if(!target || !state.progression) return;
+      if(!target || !state.progression || state.preparing) return;
       e.preventDefault();
       releaseHeld(); // in case a previous press wasn't released cleanly (e.g. a stray pointerup was missed)
       target.classList.add('cell-flash');
@@ -1477,6 +1481,7 @@ async function syncSelectedTones(){
   });
 }
 function togglePartPlay(part){
+  if(state.preparing) return;
   if(!state.running && !state.previewMode){
     // Before Start, the first voice button is a solo preview, not an auto-play chord.
     state.previewMode = true;
@@ -1486,6 +1491,7 @@ function togglePartPlay(part){
   return syncSelectedTones();
 }
 function toggleWholeChord(){
+  if(state.preparing) return;
   const turnOn = !(state.running || state.previewMode) || !VOICE_ORDER.every(p=>state.playOn[p]);
   if(!state.running) state.previewMode = true;
   VOICE_ORDER.forEach(p=>{ state.playOn[p] = turnOn; });
@@ -1511,7 +1517,7 @@ function renderProgressRow(){
 /* ====================== Audio engine ====================== */
 // Diagnostics tap only generated practice audio, not microphone inputs.
 const countDiag = (()=>{
-  const BUILD='v1.0-vl1-count-diag', LIMIT=30000;
+  const BUILD='v1.0-vl1-count-2', LIMIT=30000;
   let t0=null, rows=[], timer=null, taps=[], n=0, last=0;
   const contexts=new WeakSet();
   const num=x=>Number.isFinite(x)?Number(x.toFixed(4)):null;
@@ -1592,7 +1598,7 @@ const countDiag = (()=>{
       'Only timing and generated sound checks are logged. No microphone audio, pitch, device labels, or personal data is saved.', ''];
     const blob=new Blob([head.concat(rows.map(r=>JSON.stringify(r))).join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download='chord-progression-vl1-count-diag.txt'; document.body.appendChild(a);a.click();a.remove();
+    a.href=url; a.download='chord-progression-vl1-count-2.txt'; document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   document.addEventListener('visibilitychange',()=>clock('visibility_change'));
@@ -1666,7 +1672,7 @@ function setToggleLabel(id, on, offKey, onKey){
   el.classList.toggle('on', on);
 }
 
-async function ensureMicStream(){
+async function ensureMicStream(stillCurrent=()=>true){
   if(state.micStream && state.micStream.getAudioTracks().some(tr=>tr.readyState==='live')) return state.micStream;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     // this is the case that produces NO permission prompt at all — usually means the page
@@ -1677,9 +1683,11 @@ async function ensureMicStream(){
   }
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}});
+    if(!stillCurrent()){ stream.getTracks().forEach(tr=>tr.stop()); return null; }
     state.micStream = stream;
     return stream;
   }catch(err){
+    if(!stillCurrent()) return null;
     let msg = 'micNoPermission';
     if(err && err.name==='NotAllowedError') msg = 'micDenied';
     else if(err && err.name==='NotFoundError') msg = 'micNotFound';
@@ -1689,31 +1697,75 @@ async function ensureMicStream(){
   }
 }
 
-async function startPractice(){
-  if(!state.targetPart) return;
-  stopAll();
-  countDiag.start();
-  let coldAudio = !state.audioCtx || state.audioCtx.state!=='running' || state.audioCtx.currentTime<0.35;
-  let ctx = await ensureAudioCtx();
-  countDiag.clock('mic_request_begin');
-  const captureStream=await ensureMicStream();
-  countDiag.log('mic_request_end',{got_stream:!!captureStream});
-  // The microphone request can change the audio route. Resume again if that
-  // interrupted the context before anchoring the count-in to its audio clock.
-  if(ctx.state!=='running'){
-    coldAudio = true;
-    ctx = await ensureAudioCtx();
+const AUDIO_CLOCK_POLL_MS=45;
+const sleepClockTick=()=>new Promise(resolve=>setTimeout(resolve,AUDIO_CLOCK_POLL_MS));
+function clockNearlyRealTime(ctx, a0, w0, a1, w1){
+  const wall=w1-w0, audio=(a1-a0)*1000;
+  return ctx.state==='running' && audio>0 && wall>0 && wall<180 &&
+    Math.abs(audio-wall)<=Math.max(15,wall*0.23);
+}
+async function waitForStableCountClock(ctx,stillCurrent,settleMs){
+  let now=performance.now(), previousWall=now, previousAudio=ctx.currentTime;
+  let stableMs=0, stableTicks=0;
+  const giveUp=now+8000;
+  countDiag.log('stability_wait_begin',{settle_ms:settleMs},ctx);
+  while(stillCurrent()&&now<giveUp){
+    await sleepClockTick();
+    if(!stillCurrent()) return false;
+    now=performance.now(); const audio=ctx.currentTime;
+    const isStable=clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now);
+    if(isStable){ stableMs+=now-previousWall; stableTicks++; }
+    else {
+      if(stableTicks) countDiag.log('stability_window_reset',{prior_stable_ms:stableMs,step_wall_ms:now-previousWall,step_audio_ms:(audio-previousAudio)*1000},ctx);
+      stableMs=0; stableTicks=0;
+    }
+    previousWall=now; previousAudio=audio;
+    if(stableMs>=settleMs&&stableTicks>=8){countDiag.log('stability_ready',{stable_ms:stableMs,stable_samples:stableTicks},ctx);return true;}
   }
-  state.chartHistory = []; state.latestPoint = {voiced:false}; state.inTuneStreak = 0; state.chordIndex = 0;
-  state.running = true;
-  renderVoiceToggleRow();
-  document.getElementById('btnStart').disabled = true;
-  document.getElementById('btnStop').disabled = false;
-  document.getElementById('btnMicToggle').disabled = true;
-  renderProgressRow();
-  playCountIn(coldAudio);
-  startListening();
-  state.chartRafId = requestAnimationFrame(chartTickLoop);
+  if(stillCurrent()) countDiag.log('stability_timeout',{},ctx);
+  return false;
+}
+async function startPractice(){
+  if(!state.targetPart||state.preparing||state.running) return;
+  stopAll();
+  const epoch=state.practiceEpoch;
+  const stillCurrent=()=>state.practiceEpoch===epoch;
+  state.preparing=true;
+  countDiag.start();
+  updateStatus('seqAudioWarmup');
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('btnStop').disabled=false;
+  document.getElementById('btnMicToggle').disabled=true;
+  try{
+    const coldAudio=!state.audioCtx||state.audioCtx.state!=='running'||state.audioCtx.currentTime<0.35;
+    let ctx=await ensureAudioCtx();
+    if(!stillCurrent()) return;
+    countDiag.clock('mic_request_begin');
+    const captureStream=await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
+    countDiag.log('mic_request_end',{got_stream:!!captureStream});
+    if(ctx.state!=='running') ctx=await ensureAudioCtx();
+    if(!stillCurrent()) return;
+    // Connect the mic graph before measuring output-clock stability, not after the beats are queued.
+    if(captureStream) await startListening(captureStream,stillCurrent);
+    if(!stillCurrent()) return;
+    primeCountInAudio(ctx);
+    // The iMac's first stall began about half a second after mic connection and a second
+    // one followed. A full 1.5 s of continuous progression rejects both before we count.
+    const settleMs=captureStream?1500:(coldAudio?1100:400);
+    if(!await waitForStableCountClock(ctx,stillCurrent,settleMs)){
+      if(stillCurrent()){stopAll();updateStatus('seqAudioRetry');}
+      return;
+    }
+    state.chartHistory=[]; state.latestPoint={voiced:false}; state.inTuneStreak=0; state.chordIndex=0;
+    state.preparing=false; state.running=true;
+    renderVoiceToggleRow(); renderProgressRow();
+    if(state.listening) document.getElementById('btnMicToggle').disabled=false;
+    playCountIn(coldAudio);
+    state.chartRafId=requestAnimationFrame(chartTickLoop);
+  }catch(e){
+    if(stillCurrent()){countDiag.log('practice_start_error',{kind:e?.name??'Error'});stopAll();updateStatus('seqAudioRetry');}
+  }
 }
 
 function scheduleClick(ctx, when, accent, phase){
@@ -1770,24 +1822,44 @@ function atAudioTime(timerKey, when, callback){
   state[timerKey] = setTimeout(check, Math.max(8, waitMs));
 }
 function playCountIn(coldAudio){
-  const ctx = state.audioCtx;
-  const beatSec = beatDurationMs()/1000;
-  // nextClickTime is a single continuous audio-clock anchor used for every click from here on
-  // (count-in AND every chord boundary) so there's never an audible gap/drift between the
-  // "prep" beats and the "real" beats — they're literally the same uninterrupted metronome grid.
-  const warmup = coldAudio && state.metronomeOn;
-  countDiag.log('count_in_setup',{cold:coldAudio,warmup,bpm:state.tempoBpm,beat_s:beatSec});
-  if(warmup) primeCountInAudio(ctx);
-  state.nextClickTime = ctx.currentTime + (warmup ? 1.1 : 0.05);
-  if(warmup){
-    updateStatus('seqAudioWarmup');
-    atAudioTime('countInLabelTimer', state.nextClickTime, ()=>updateStatus('seqCountIn'));
-  } else updateStatus('seqCountIn');
+  const ctx=state.audioCtx;
+  const beatSec=beatDurationMs()/1000;
+  const first=ctx.currentTime+0.06;
+  const downbeat=first+4*beatSec;
+  const grid={first,downbeat,beatSec};
+  countDiag.log('count_in_setup',{cold:coldAudio,warmup:true,bpm:state.tempoBpm,beat_s:beatSec,first_audio_s:first},ctx);
+  updateStatus('seqCountIn');
   if(state.metronomeOn){
-    for(let i=0;i<4;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0, 'count-in'); }
+    for(let i=0;i<4;i++) schedulePracticeClick(ctx,first+i*beatSec,i===0,'count-in');
   }
-  state.nextClickTime += 4*beatSec;
-  atAudioTime('advanceTimer', state.nextClickTime, playChordOnset);
+  state.nextClickTime=downbeat;
+  // A stalled context freezes the queued sources too. Retain the remaining audio-time
+  // offsets on this grid. Do not skip, replay, or catch up beats based on wall time.
+  let previousAudio=ctx.currentTime, previousWall=performance.now();
+  let stalledSince=null, lostMs=0;
+  state.countClockWatch=setInterval(()=>{
+    if(!state.running || state.audioCtx!==ctx) return;
+    const now=performance.now(), audio=ctx.currentTime;
+    const wDelta=now-previousWall, aDelta=(audio-previousAudio)*1000;
+    if(wDelta>0) lostMs=(ctx.state!=='running'||aDelta<wDelta*0.55)?lostMs+Math.max(0,wDelta-aDelta):0;
+    if(lostMs>=80&&stalledSince===null){
+      stalledSince=now; updateStatus('seqAudioWaiting');
+      countDiag.log('count_clock_stalled',{grid,remaining_to_downbeat_s:Math.max(0,downbeat-audio)},ctx);
+      clearTimeout(state.advanceTimer); state.advanceTimer=null;
+    } else if(stalledSince!==null && clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now)){
+      countDiag.log('count_clock_recovered',{grid,remaining_to_downbeat_s:Math.max(0,downbeat-audio)},ctx);
+      stalledSince=null; updateStatus('seqCountIn');
+      atAudioTime('advanceTimer',downbeat,finishCountIn);
+    } else if(stalledSince!==null && now-stalledSince>=8000){
+      countDiag.log('count_clock_timeout',{},ctx); stopAll(); updateStatus('seqAudioRetry'); return;
+    }
+    previousAudio=audio; previousWall=now;
+  },AUDIO_CLOCK_POLL_MS);
+  atAudioTime('advanceTimer',downbeat,finishCountIn);
+}
+function finishCountIn(){
+  clearInterval(state.countClockWatch);state.countClockWatch=null;
+  playChordOnset();
 }
 
 function playChordOnset(){
@@ -1858,17 +1930,19 @@ function toggleMic(){
   if(!state.running) return;
   if(state.listening) stopListening(); else startListening();
 }
-async function startListening(){
+async function startListening(preparedStream,stillCurrent=()=>true){
   if(state.listening) return;
   setToggleLabel('btnMicToggle', true, 'micOff','micOn');
   try{
-    const stream = await ensureMicStream();
+    const stream = preparedStream ?? await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
     if(!stream){
       // ensureMicStream() already set a specific status message — don't overwrite it
       setToggleLabel('btnMicToggle', false, 'micOff','micOn');
       return;
     }
     const ctx = await ensureAudioCtx();
+    if(!stillCurrent()) return;
     const src = ctx.createMediaStreamSource(stream);
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
@@ -1876,10 +1950,11 @@ async function startListening(){
     state.analyser = analyser; state.micSource = src; state.listening = true;
     countDiag.clock('mic_graph_connected');
     setMicStatus('micListening', 'ok');
-    document.getElementById('btnMicToggle').disabled = false;
+    if(!state.preparing) document.getElementById('btnMicToggle').disabled = false;
     state.lastProcess=0; state.missCount=0; state.lastGoodPoint=null; state.centsHistory=[]; state.jumpCandidate=null;
     loopPitch(performance.now());
   }catch(err){
+    if(!stillCurrent()) return;
     setMicStatus('micInitFail', 'err');
     setToggleLabel('btnMicToggle', false, 'micOff','micOn');
   }
@@ -1889,15 +1964,17 @@ function stopListening(){
   if(state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId=null;
   if(state.micStream){ state.micStream.getTracks().forEach(tr=>tr.stop()); }
+  if(state.micSource){try{state.micSource.disconnect();}catch{} state.micSource=null;}
   state.micStream=null; state.analyser=null;
   setMicStatus('micNotEnabled');
   setToggleLabel('btnMicToggle', false, 'micOff','micOn');
 }
 function stopAll(finishedTake=false){
+  state.practiceEpoch++; state.preparing=false;
   countDiag.log('stop_all',{running:state.running,finished_take:finishedTake});
   if(finishedTake&&state.running) postVLTake.finish(state.audioCtx?.currentTime); else postVLTake.clear();
   if(state.advanceTimer){ clearTimeout(state.advanceTimer); state.advanceTimer=null; }
-  if(state.countInLabelTimer){ clearTimeout(state.countInLabelTimer); state.countInLabelTimer=null; }
+  if(state.countClockWatch!==null){clearInterval(state.countClockWatch);state.countClockWatch=null;}
   for(const click of state.practiceClicks){ try{ click.stop(); }catch(e){} }
   state.practiceClicks.clear();
   if(state.chartRafId){ cancelAnimationFrame(state.chartRafId); state.chartRafId=null; }
