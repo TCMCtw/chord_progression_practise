@@ -282,7 +282,7 @@
   <footer>
     <span id="txtFooter1"></span><br>
     <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
-    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span><span id="countDiagVersion">v1.0-vl1-count-2</span></span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span><span id="countDiagVersion">v1.0-vl1-count-3</span></span><br>
     <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
   </footer>
 </div>
@@ -1223,7 +1223,7 @@ function stopAllTones(){
   state.tones = {};
 }
 function goToScreen(id){
-  if(state.running) stopAll(); else { stopAllTones(); postVLTake.clear(); }
+  if(state.running||state.preparing) stopAll(); else { stopAllTones(); postVLTake.clear(); }
   document.querySelectorAll('.screen').forEach(el=>el.style.display='none');
   document.getElementById(id).style.display='';
 }
@@ -1517,7 +1517,7 @@ function renderProgressRow(){
 /* ====================== Audio engine ====================== */
 // Diagnostics tap only generated practice audio, not microphone inputs.
 const countDiag = (()=>{
-  const BUILD='v1.0-vl1-count-2', LIMIT=30000;
+  const BUILD='v1.0-vl1-count-3', LIMIT=30000;
   let t0=null, rows=[], timer=null, taps=[], n=0, last=0;
   const contexts=new WeakSet();
   const num=x=>Number.isFinite(x)?Number(x.toFixed(4)):null;
@@ -1570,7 +1570,7 @@ const countDiag = (()=>{
   function watch(ctx){
     if(t0===null||contexts.has(ctx)) return;
     contexts.add(ctx);
-    ctx.addEventListener('statechange',()=>clock('context_statechange'));
+    ctx.addEventListener('statechange',()=>{if(state.audioCtx===ctx) clock('context_statechange');});
     log('context_observed',{sample_rate:ctx.sampleRate},ctx);
   }
   function schedule(kind,ctx,node,when,details){
@@ -1598,7 +1598,7 @@ const countDiag = (()=>{
       'Only timing and generated sound checks are logged. No microphone audio, pitch, device labels, or personal data is saved.', ''];
     const blob=new Blob([head.concat(rows.map(r=>JSON.stringify(r))).join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
     const url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download='chord-progression-vl1-count-2.txt'; document.body.appendChild(a);a.click();a.remove();
+    a.href=url; a.download='chord-progression-vl1-count-3.txt'; document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   document.addEventListener('visibilitychange',()=>clock('visibility_change'));
@@ -1607,7 +1607,7 @@ const countDiag = (()=>{
 })();
 
 async function ensureAudioCtx(){
-  if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(!state.audioCtx||state.audioCtx.state==='closed') state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
   countDiag.watch(state.audioCtx);
   if(state.audioCtx.state==='suspended'||state.audioCtx.state==='interrupted'){
     countDiag.clock('resume_request');
@@ -1725,6 +1725,34 @@ async function waitForStableCountClock(ctx,stillCurrent,settleMs){
   if(stillCurrent()) countDiag.log('stability_timeout',{},ctx);
   return false;
 }
+function freshPracticeAudio(){
+  // On the iMac an old context reported running but its render/output clocks stayed frozen.
+  // Retire it, then create the replacement inside the same explicit Start gesture.
+  const previous=state.audioCtx;
+  state.audioCtx=null;
+  if(previous&&previous.state!=='closed'){
+    countDiag.log('practice_context_retired',{previous_audio_s:previous.currentTime},previous);
+    try{Promise.resolve(previous.close()).catch(e=>countDiag.log('practice_context_retire_failed',{kind:e?.name??'Error'},previous));}
+    catch(e){countDiag.log('practice_context_retire_failed',{kind:e?.name??'Error'},previous);}
+  }
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  state.audioCtx=ctx;
+  countDiag.watch(ctx);
+  countDiag.clock('practice_context_created');
+  return ctx;
+}
+async function resumePracticeAudio(ctx){
+  if(ctx.state==='running') return;
+  countDiag.clock('resume_request');
+  let timer;
+  try{
+    // Issue resume before the first await when Start creates the context. Safari may need the gesture.
+    const resume=ctx.resume();
+    await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio resume timed out')),3500);})]);
+    countDiag.clock('resume_resolved');
+  }catch(e){countDiag.log('resume_rejected',{kind:e?.name??'Error'});throw e;}
+  finally{clearTimeout(timer);}
+}
 async function startPractice(){
   if(!state.targetPart||state.preparing||state.running) return;
   stopAll();
@@ -1737,22 +1765,22 @@ async function startPractice(){
   document.getElementById('btnStop').disabled=false;
   document.getElementById('btnMicToggle').disabled=true;
   try{
-    const coldAudio=!state.audioCtx||state.audioCtx.state!=='running'||state.audioCtx.currentTime<0.35;
-    let ctx=await ensureAudioCtx();
+    const ctx=freshPracticeAudio();
+    await resumePracticeAudio(ctx);
     if(!stillCurrent()) return;
     countDiag.clock('mic_request_begin');
     const captureStream=await ensureMicStream(stillCurrent);
     if(!stillCurrent()) return;
     countDiag.log('mic_request_end',{got_stream:!!captureStream});
-    if(ctx.state!=='running') ctx=await ensureAudioCtx();
+    await resumePracticeAudio(ctx);
     if(!stillCurrent()) return;
     // Connect the mic graph before measuring output-clock stability, not after the beats are queued.
-    if(captureStream) await startListening(captureStream,stillCurrent);
+    if(captureStream) await startListening(captureStream,stillCurrent,ctx);
     if(!stillCurrent()) return;
     primeCountInAudio(ctx);
     // The iMac's first stall began about half a second after mic connection and a second
     // one followed. A full 1.5 s of continuous progression rejects both before we count.
-    const settleMs=captureStream?1500:(coldAudio?1100:400);
+    const settleMs=captureStream?1500:1100;
     if(!await waitForStableCountClock(ctx,stillCurrent,settleMs)){
       if(stillCurrent()){stopAll();updateStatus('seqAudioRetry');}
       return;
@@ -1761,7 +1789,7 @@ async function startPractice(){
     state.preparing=false; state.running=true;
     renderVoiceToggleRow(); renderProgressRow();
     if(state.listening) document.getElementById('btnMicToggle').disabled=false;
-    playCountIn(coldAudio);
+    playCountIn(true);
     state.chartRafId=requestAnimationFrame(chartTickLoop);
   }catch(e){
     if(stillCurrent()){countDiag.log('practice_start_error',{kind:e?.name??'Error'});stopAll();updateStatus('seqAudioRetry');}
@@ -1930,7 +1958,7 @@ function toggleMic(){
   if(!state.running) return;
   if(state.listening) stopListening(); else startListening();
 }
-async function startListening(preparedStream,stillCurrent=()=>true){
+async function startListening(preparedStream,stillCurrent=()=>true,preparedAudioContext){
   if(state.listening) return;
   setToggleLabel('btnMicToggle', true, 'micOff','micOn');
   try{
@@ -1941,7 +1969,7 @@ async function startListening(preparedStream,stillCurrent=()=>true){
       setToggleLabel('btnMicToggle', false, 'micOff','micOn');
       return;
     }
-    const ctx = await ensureAudioCtx();
+    const ctx = preparedAudioContext ?? await ensureAudioCtx();
     if(!stillCurrent()) return;
     const src = ctx.createMediaStreamSource(stream);
     const analyser = ctx.createAnalyser();
