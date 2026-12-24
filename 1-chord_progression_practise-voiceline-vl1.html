@@ -241,6 +241,8 @@
         </div>
       </div>
       <div class="mic-hint" id="micHint"></div>
+      <div style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="btnCountDiagnostic" onclick="countDiag.download()" disabled>下載診斷記錄</button>
+        <span id="countDiagHint" class="mic-hint">按一次開始，聽到第一個和弦後下載。只記時間，不錄音。</span></div>
       <div class="seq-status" id="seqStatus">按「開始」練習；也可以先點聲部或「整個和弦」試聽。</div>
     </div>
     <div class="card">
@@ -280,7 +282,7 @@
   <footer>
     <span id="txtFooter1"></span><br>
     <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
-    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.0</span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span><span id="countDiagVersion">v1.0-vl1-count-diag</span></span><br>
     <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
   </footer>
 </div>
@@ -1133,6 +1135,7 @@ const I18N = {
     micNotFound:'找不到麥克風裝置', micNoPermission:'無法取得麥克風權限',
     seqDefault:'按「開始」練習；也可以先點聲部或「整個和弦」試聽。',
     micHint:'🎤 抓不到聲音？請先檢查瀏覽器網址列旁的麥克風權限，確認選到的是正確的輸入裝置（尤其接了藍牙耳機或外接麥克風時，很容易選錯）。',
+    countDiagDownload:'下載診斷記錄', countDiagHint:'按一次開始，聽到第一個和弦後下載。只記時間，不錄音。',
     seqAudioWarmup:'正在準備音訊，接著倒數 4 拍……',
     seqCountIn:'倒數 4 拍……',
     seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
@@ -1170,6 +1173,7 @@ const I18N = {
     micNotFound:'No microphone found', micNoPermission:'Unable to get microphone permission',
     seqDefault:'Press "Start" to practice, or tap a voice part or "Full Chord" to preview it.',
     micHint:'🎤 Not picking up any sound? Check your browser\'s microphone permission (the icon in the address bar) and make sure the right input device is selected — this is easy to get wrong if you have Bluetooth headphones or an external mic connected.',
+    countDiagDownload:'Download timing log', countDiagHint:'Press Start once, then download after the first chord. Timing only. No audio is recorded.',
     seqAudioWarmup:'Getting audio ready, then a 4-beat count-in…',
     seqCountIn:'Counting in 4 beats…',
     seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
@@ -1505,9 +1509,105 @@ function renderProgressRow(){
 }
 
 /* ====================== Audio engine ====================== */
+// Diagnostics tap only generated practice audio, not microphone inputs.
+const countDiag = (()=>{
+  const BUILD='v1.0-vl1-count-diag', LIMIT=30000;
+  let t0=null, rows=[], timer=null, taps=[], n=0, last=0;
+  const contexts=new WeakSet();
+  const num=x=>Number.isFinite(x)?Number(x.toFixed(4)):null;
+  function log(event,data={},ctx=state.audioCtx){
+    if(t0===null||rows.length>=2200) return;
+    rows.push({wall_ms:num(performance.now()-t0),audio_s:num(ctx?.currentTime),state:ctx?.state??'none',event,...data});
+  }
+  function clock(event){
+    const ctx=state.audioCtx;
+    let out=null;
+    try{out=ctx?.getOutputTimestamp?.();}catch{}
+    log(event,{output_audio_s:num(out?.contextTime),output_wall_ms:out?.performanceTime>0?num(out.performanceTime-t0):null,
+      base_latency_s:num(ctx?.baseLatency),output_latency_s:num(ctx?.outputLatency),visibility:document.visibilityState});
+  }
+  function discard(tap){try{tap.node.disconnect(tap.analyser);}catch{}}
+  function close(reason){
+    if(t0===null) return;
+    for(const tap of taps){log('signal_not_observed',{id:tap.id,reason});discard(tap);}
+    taps=[];
+    if(timer!==null) clearInterval(timer);
+    timer=null;
+    log('capture_stop',{reason});
+  }
+  function poll(){
+    const now=performance.now();
+    if(now-t0>=LIMIT){ close('30s limit'); return; }
+    if(now-last>=90){last=now;clock('clock_sample');}
+    taps=taps.filter(tap=>{
+      const ctx=state.audioCtx;
+      if(ctx!==tap.ctx){discard(tap);return false;}
+      if(ctx.currentTime+0.01<tap.when) return true;
+      try{
+        tap.analyser.getFloatTimeDomainData(tap.buf);
+        let peak=0;
+        for(let i=0;i<tap.buf.length;i++) peak=Math.max(peak,Math.abs(tap.buf[i]));
+        if(peak>0.003){log('graph_signal_seen',{id:tap.id,expected_s:num(tap.when)});discard(tap);return false;}
+      }catch{log('graph_probe_read_failed',{id:tap.id});discard(tap);return false;}
+      if(ctx.currentTime>tap.when+0.42){log('signal_not_observed',{id:tap.id,reason:'sample window elapsed'});discard(tap);return false;}
+      return true;
+    });
+  }
+  function start(){
+    if(timer===null){
+      t0=performance.now(); rows=[]; n=0; last=t0;
+      timer=setInterval(poll,25);
+    }
+    log('start_pressed',{bpm:state.tempoBpm,metronome:state.metronomeOn,was_running:state.running});
+    document.getElementById('btnCountDiagnostic').disabled=false;
+  }
+  function watch(ctx){
+    if(t0===null||contexts.has(ctx)) return;
+    contexts.add(ctx);
+    ctx.addEventListener('statechange',()=>clock('context_statechange'));
+    log('context_observed',{sample_rate:ctx.sampleRate},ctx);
+  }
+  function schedule(kind,ctx,node,when,details){
+    if(timer===null) return null;
+    const id=`${kind}-${++n}`;
+    log(kind+'_scheduled',{id,when_audio_s:num(when),...details},ctx);
+    if(node){
+      try{
+        const analyser=ctx.createAnalyser();
+        analyser.fftSize=4096;
+        // Unrouted analysis branch. The existing path to destination is unchanged.
+        node.connect(analyser);
+        taps.push({id,ctx,node,analyser,when,buf:new Float32Array(analyser.fftSize)});
+      }catch{log('graph_probe_unavailable',{id},ctx);}
+    }
+    return id;
+  }
+  function download(){
+    if(t0===null) return;
+    clock('download_requested');
+    const head=[`Chord progression count-in diagnostic ${BUILD}`,
+      'Times are relative to the first Start press (wall_ms) and AudioContext (audio_s, seconds).',
+      'graph_signal_seen is the first sampled signal in the generated Web Audio graph. It is not proof of audible playback at the speakers.',
+      'click_ended is a Web Audio event delivered to the main thread; it is not an onset timestamp.',
+      'Only timing and generated sound checks are logged. No microphone audio, pitch, device labels, or personal data is saved.', ''];
+    const blob=new Blob([head.concat(rows.map(r=>JSON.stringify(r))).join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download='chord-progression-vl1-count-diag.txt'; document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  document.addEventListener('visibilitychange',()=>clock('visibility_change'));
+  navigator.mediaDevices?.addEventListener?.('devicechange',()=>clock('media_device_change'));
+  return {log,clock,start,watch,schedule,download};
+})();
+
 async function ensureAudioCtx(){
   if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-  if(state.audioCtx.state==='suspended'||state.audioCtx.state==='interrupted') await state.audioCtx.resume();
+  countDiag.watch(state.audioCtx);
+  if(state.audioCtx.state==='suspended'||state.audioCtx.state==='interrupted'){
+    countDiag.clock('resume_request');
+    try{await state.audioCtx.resume(); countDiag.clock('resume_resolved');}
+    catch(e){countDiag.log('resume_rejected',{kind:e?.name??'Error'});throw e;}
+  }
   return state.audioCtx;
 }
 function makeTone(ctx, freq){
@@ -1592,9 +1692,12 @@ async function ensureMicStream(){
 async function startPractice(){
   if(!state.targetPart) return;
   stopAll();
+  countDiag.start();
   let coldAudio = !state.audioCtx || state.audioCtx.state!=='running' || state.audioCtx.currentTime<0.35;
   let ctx = await ensureAudioCtx();
-  await ensureMicStream();
+  countDiag.clock('mic_request_begin');
+  const captureStream=await ensureMicStream();
+  countDiag.log('mic_request_end',{got_stream:!!captureStream});
   // The microphone request can change the audio route. Resume again if that
   // interrupted the context before anchoring the count-in to its audio clock.
   if(ctx.state!=='running'){
@@ -1613,7 +1716,7 @@ async function startPractice(){
   state.chartRafId = requestAnimationFrame(chartTickLoop);
 }
 
-function scheduleClick(ctx, when, accent){
+function scheduleClick(ctx, when, accent, phase){
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type='sine'; osc.frequency.value = accent?1500:1100;
@@ -1621,11 +1724,15 @@ function scheduleClick(ctx, when, accent){
   gain.gain.setValueAtTime(0, when);
   gain.gain.linearRampToValueAtTime(accent?0.4:0.28, when+0.004);
   gain.gain.linearRampToValueAtTime(0, when+0.05);
+  if(phase){
+    const id=countDiag.schedule('click',ctx,gain,when,{phase,accent});
+    if(id) osc.addEventListener('ended',()=>countDiag.log('click_ended',{id},ctx),{once:true});
+  }
   osc.start(when); osc.stop(when+0.06);
   return osc;
 }
-function schedulePracticeClick(ctx, when, accent){
-  const osc = scheduleClick(ctx, when, accent);
+function schedulePracticeClick(ctx, when, accent, phase){
+  const osc = scheduleClick(ctx, when, accent, phase);
   state.practiceClicks.add(osc);
   osc.addEventListener('ended',()=>state.practiceClicks.delete(osc),{once:true});
 }
@@ -1648,6 +1755,7 @@ async function toggleMetronome(){
 }
 function atAudioTime(timerKey, when, callback){
   const ctx = state.audioCtx;
+  countDiag.log('callback_scheduled',{callback:callback.name||timerKey,when_audio_s:when},ctx);
   function check(){
     state[timerKey] = null;
     if(!state.running || state.audioCtx!==ctx) return;
@@ -1655,6 +1763,7 @@ function atAudioTime(timerKey, when, callback){
     // setTimeout runs on wall time, even if Safari pauses/reconfigures the
     // audio engine. Recheck the audio clock before starting the chord.
     if(waitMs>3){ state[timerKey] = setTimeout(check, Math.max(8, waitMs)); return; }
+    countDiag.log('callback_fired',{callback:callback.name||timerKey,when_audio_s:when,delta_ms:-waitMs},ctx);
     callback();
   }
   const waitMs = (when-ctx.currentTime)*1000;
@@ -1667,6 +1776,7 @@ function playCountIn(coldAudio){
   // (count-in AND every chord boundary) so there's never an audible gap/drift between the
   // "prep" beats and the "real" beats — they're literally the same uninterrupted metronome grid.
   const warmup = coldAudio && state.metronomeOn;
+  countDiag.log('count_in_setup',{cold:coldAudio,warmup,bpm:state.tempoBpm,beat_s:beatSec});
   if(warmup) primeCountInAudio(ctx);
   state.nextClickTime = ctx.currentTime + (warmup ? 1.1 : 0.05);
   if(warmup){
@@ -1674,7 +1784,7 @@ function playCountIn(coldAudio){
     atAudioTime('countInLabelTimer', state.nextClickTime, ()=>updateStatus('seqCountIn'));
   } else updateStatus('seqCountIn');
   if(state.metronomeOn){
-    for(let i=0;i<4;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0); }
+    for(let i=0;i<4;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0, 'count-in'); }
   }
   state.nextClickTime += 4*beatSec;
   atAudioTime('advanceTimer', state.nextClickTime, playChordOnset);
@@ -1683,7 +1793,9 @@ function playCountIn(coldAudio){
 function playChordOnset(){
   const ctx = state.audioCtx;
   const freqs = currentChordFreqs();
+  countDiag.log('chord_callback',{chord_no:state.chordIndex+1,intended_audio_s:state.nextClickTime},ctx);
   const tNow = ctx.currentTime+0.02;
+  let diagnosticChordTone=null;
   // stop previous tones
   Object.keys(state.tones).forEach(k=>{ fadeStop(state.tones[k], ctx, tNow); });
   state.tones = {};
@@ -1696,7 +1808,9 @@ function playChordOnset(){
     tone.gain.gain.setValueAtTime(0, tNow);
     tone.gain.gain.linearRampToValueAtTime(part===state.targetPart?0.22:0.16, tNow+0.15);
     state.tones[part] = tone;
+    if(!diagnosticChordTone) diagnosticChordTone=tone.gain;
   });
+  countDiag.schedule('chord',ctx,diagnosticChordTone,tNow,{chord_no:state.chordIndex+1,audible_voice_enabled:!!diagnosticChordTone});
   const chord = getResolvedChords(state.progression, state.tonicOffset)[state.chordIndex];
   postVLTake.boundary(tNow,chord.roman,state.targetPart);
   updateStatus('seqChord', state.chordIndex+1, getResolvedChords(state.progression, state.tonicOffset).length, chord.roman, state.targetPart);
@@ -1707,7 +1821,7 @@ function playChordOnset(){
   // never recomputed from "now", so there's no drift/gap between chords either.
   const beatSec = beatDurationMs()/1000;
   if(state.metronomeOn){
-    for(let i=0;i<state.beatsPerChord;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0); }
+    for(let i=0;i<state.beatsPerChord;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0, `chord-${state.chordIndex+1}`); }
   }
   const chordEndTime = state.nextClickTime + state.beatsPerChord*beatSec;
   state.nextClickTime = chordEndTime;
@@ -1760,6 +1874,7 @@ async function startListening(){
     analyser.fftSize = 2048;
     src.connect(analyser);
     state.analyser = analyser; state.micSource = src; state.listening = true;
+    countDiag.clock('mic_graph_connected');
     setMicStatus('micListening', 'ok');
     document.getElementById('btnMicToggle').disabled = false;
     state.lastProcess=0; state.missCount=0; state.lastGoodPoint=null; state.centsHistory=[]; state.jumpCandidate=null;
@@ -1779,6 +1894,7 @@ function stopListening(){
   setToggleLabel('btnMicToggle', false, 'micOff','micOn');
 }
 function stopAll(finishedTake=false){
+  countDiag.log('stop_all',{running:state.running,finished_take:finishedTake});
   if(finishedTake&&state.running) postVLTake.finish(state.audioCtx?.currentTime); else postVLTake.clear();
   if(state.advanceTimer){ clearTimeout(state.advanceTimer); state.advanceTimer=null; }
   if(state.countInLabelTimer){ clearTimeout(state.countInLabelTimer); state.countInLabelTimer=null; }
@@ -2097,6 +2213,7 @@ function applyLang(){
   set('btnStart', '▶ '+t('start')); set('btnStop', '■ '+t('stop'));
   set('txtReadoutHz', t('readoutHz')); set('txtReadoutCents', t('readoutCents')); set('txtReadoutJudge', t('readoutJudge'));
   document.getElementById('txtChartNote').innerHTML = t('chartNote');
+  set('btnCountDiagnostic',t('countDiagDownload')); set('countDiagHint',t('countDiagHint'));
   set('txtFooter1', t('footer1')); set('txtFooter2', t('footer2')); set('txtVersionPrefix', t('versionPrefix'));
   set('micHint', t('micHint'));
   // dynamic pieces
