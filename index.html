@@ -219,7 +219,7 @@
         </div>
       </div>
       <div class="mic-hint" id="micHint"></div>
-      <div class="seq-status" id="seqStatus">按「開始」播放示範並開始偵測。</div>
+      <div class="seq-status" id="seqStatus">按「開始」練習；也可以先點聲部或「整個和弦」試聽。</div>
     </div>
     <div class="card">
       <button type="button" id="btnToggleConfigTable" class="btn btn-ghost btn-sm" onclick="toggleConfigTable()">📋 顯示全曲配置表</button>
@@ -241,7 +241,7 @@
   <footer>
     <span id="txtFooter1"></span><br>
     <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
-    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.0</span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.1</span><br>
     <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
   </footer>
 </div>
@@ -1076,7 +1076,7 @@ const I18N = {
     howtoSteps:[
       '選一條和弦進行，再選調性 — 選完調就會直接進入練習畫面，預設從女高音（S）開始。',
       '在「你要唱：」列隨時切換要練習的聲部（S／A／T／B），不會中斷或重置練習進度。',
-      '用各聲部的 🔊／🔇 按鈕選擇要聽到哪些聲部，唱熟了就把自己的聲部關掉。',
+      '選完調性後不會自動播放。可以直接按「開始」聽預設的四個聲部，也可先用聲部按鈕試聽；試聽時選的聲部會用在接下來的練習。',
       '按「▶ 開始」：先倒數 4 拍，之後每個和弦 4 拍，依序唱完整條和弦進行。對準圖上的金色目標線來唱。',
     ],
     howtoTip:'音準說明：每個和弦的根音用十二平均律，三音、五音、七音以純律（純正比例）調音，與十二平均律的音分偏差會標在配置表與圖上。建議戴耳機練習，避免麥克風收到伴奏聲。',
@@ -1092,8 +1092,11 @@ const I18N = {
     micUnsupported:'此瀏覽器/環境不支援麥克風存取',
     micDenied:'你拒絕了麥克風權限，請到瀏覽器/系統設定重新允許',
     micNotFound:'找不到麥克風裝置', micNoPermission:'無法取得麥克風權限',
-    seqDefault:'按「開始」播放示範並開始偵測。',
+    seqDefault:'按「開始」練習；也可以先點聲部或「整個和弦」試聽。',
     micHint:'🎤 抓不到聲音？請先檢查瀏覽器網址列旁的麥克風權限，確認選到的是正確的輸入裝置（尤其接了藍牙耳機或外接麥克風時，很容易選錯）。',
+    seqAudioWarmup:'正在準備音訊，接著倒數 4 拍……',
+    seqAudioWaiting:'音訊暫停，正在等拍子恢復……',
+    seqAudioRetry:'音訊尚未穩定。請再按一次「開始」。',
     seqCountIn:'倒數 4 拍……',
     seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
     seqDone:'這條和弦進行唱完了。可以再按「開始」重來一次。',
@@ -1112,7 +1115,7 @@ const I18N = {
     howtoSteps:[
       'Pick a chord progression, then a key — you\'ll land straight in the practice screen, starting on Soprano (S) by default.',
       'Switch which part you\'re singing anytime from the "You sing:" row (S / A / T / B), without interrupting or resetting your progress.',
-      'Use each part\'s 🔊 / 🔇 button to choose which parts you hear — mute your own part once you know it.',
+      'After choosing a key, the app stays silent. Press "Start" to hear all four parts by default, or preview selected parts first. Your preview selection carries over into practice.',
       'Press "▶ Start": a 4-beat count-in, then 4 beats per chord through the whole progression. Line up with the gold target line on the chart.',
     ],
     howtoTip:'About the tuning: each chord\'s root is equal-tempered, while its third, fifth and seventh are tuned in just intonation. The offset from equal temperament is shown in the voicing table and on the chart. Headphones are recommended so the microphone doesn\'t pick up the accompaniment.',
@@ -1128,8 +1131,11 @@ const I18N = {
     micUnsupported:'Microphone access isn\'t supported in this browser/environment',
     micDenied:'Mic permission denied — please allow it again in your browser/system settings',
     micNotFound:'No microphone found', micNoPermission:'Unable to get microphone permission',
-    seqDefault:'Press "Start" to hear the progression and begin pitch detection.',
+    seqDefault:'Press "Start" to practice, or tap a voice part or "Full Chord" to preview it.',
     micHint:'🎤 Not picking up any sound? Check your browser\'s microphone permission (the icon in the address bar) and make sure the right input device is selected — this is easy to get wrong if you have Bluetooth headphones or an external mic connected.',
+    seqAudioWarmup:'Getting audio ready, then a 4-beat count-in…',
+    seqAudioWaiting:'Audio paused. Waiting for the count-in to continue…',
+    seqAudioRetry:'Audio did not settle. Press Start again to retry.',
     seqCountIn:'Counting in 4 beats…',
     seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
     seqDone:'Progression complete. Press "Start" to go again.',
@@ -1154,16 +1160,18 @@ let state = {
   lang:'zh', status:{key:'seqDefault',args:[]}, micStatus:{key:'micNotEnabled',kind:undefined}, judgeKey:null,
   progression:null, tonicOffset:null, targetPart:null,
   running:false, listening:false, chordIndex:0,
-  audioCtx:null, tones:{}, analyser:null, micStream:null, micSource:null,
+  audioCtx:null, tones:{}, previewMode:false, previewEpoch:0, analyser:null, micStream:null, micSource:null,
   rafId:null, lastProcess:0, missCount:0, lastGoodPoint:null, centsHistory:[], jumpCandidate:null,
   chartHistory:[], latestPoint:{voiced:false}, chartRafId:null, lastChartTick:0,
-  inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, metronomeOn:true, loopOn:false, chartRange:null, nextClickTime:0,
+  inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, preparing:false, practiceEpoch:0, countClockWatch:null, practiceClicks:new Set(), metronomeOn:true, loopOn:false, chartRange:null, nextClickTime:0,
 };
 const TOLERANCE = 6;
 const TRACE_MAX = 260;
 
 /* ====================== Screen navigation ====================== */
 function stopAllTones(){
+  state.previewMode = false;
+  state.previewEpoch++;
   const ctx = state.audioCtx;
   if(ctx){
     const tAudio = ctx.currentTime;
@@ -1172,7 +1180,7 @@ function stopAllTones(){
   state.tones = {};
 }
 function goToScreen(id){
-  if(state.running) stopAll(); else stopAllTones();
+  if(state.running||state.preparing) stopAll(); else stopAllTones();
   document.querySelectorAll('.screen').forEach(el=>el.style.display='none');
   document.getElementById(id).style.display='';
 }
@@ -1211,27 +1219,23 @@ function renderKeyGrid(){
     wrap.appendChild(btn);
   });
 }
-async function selectKey(offset){
+function selectKey(offset){
   // Going straight from key selection into practice (no separate "choose voice part" step) —
   // default to Soprano the first time; a key change later keeps whatever part you're already
   // singing. You can switch parts anytime from the "你要唱" row on the practice screen itself.
   state.tonicOffset = offset;
   if(!state.targetPart) state.targetPart = 'S';
   state.chordIndex = 0;
-  state.playOn = { S:true, A:true, T:true, B:true }; // default all audible — toggle off individually once you know the parts
-  state.tones = {};
+  state.playOn = { S:true, A:true, T:true, B:true }; // default accompaniment after Start
   state.chartRange = computeFixedChartRange(state.progression, state.tonicOffset);
   document.getElementById('btnLoop').classList.toggle('on', state.loopOn);
   renderTargetSwitchRow();
   renderProgressRow();
-  renderVoiceToggleRow();
   renderPracticeHeader();
   goToScreen('screenPractice');
+  updateStatus('seqDefault');
+  renderVoiceToggleRow();
   resizeCanvas();
-  // actually start sounding the default-on parts (not just show them as "on") —
-  // this click is the user gesture that unlocks audio on mobile, so do it now.
-  const ctx = await ensureAudioCtx();
-  VOICE_ORDER.forEach(p=>{ if(state.playOn[p]) playPartTone(p, ctx); });
 }
 function renderPracticeHeader(){
   if(!state.targetPart || state.tonicOffset==null) return;
@@ -1337,7 +1341,7 @@ function renderConfigTable(){
   containers.forEach(wrap=>{
     wrap.addEventListener('pointerdown', async (e)=>{
       const target = findTarget(e);
-      if(!target || !state.progression) return;
+      if(!target || !state.progression || state.preparing) return;
       e.preventDefault();
       releaseHeld(); // in case a previous press wasn't released cleanly (e.g. a stray pointerup was missed)
       target.classList.add('cell-flash');
@@ -1389,18 +1393,21 @@ function renderConfigTable(){
 function renderVoiceToggleRow(){
   const wrap = document.getElementById('voiceToggleRow');
   if(!wrap) return;
+  const isOn = part => (state.running || state.previewMode) && state.playOn[part];
   wrap.innerHTML = '';
   VOICE_ORDER.forEach(part=>{
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(state.playOn[part]?' on':'')+(part===state.targetPart?' is-target':'');
-    btn.textContent = (state.playOn[part]?'🔊 ':'🔇 ')+part+(part===state.targetPart?t('you'):'');
+    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(isOn(part)?' on':'')+(part===state.targetPart?' is-target':'');
+    btn.setAttribute('aria-pressed', String(isOn(part)));
+    btn.textContent = (isOn(part)?'🔊 ':'🔇 ')+part+(part===state.targetPart?t('you'):'');
     btn.onclick = ()=>togglePartPlay(part);
     wrap.appendChild(btn);
   });
   const chordBtn = document.getElementById('btnPlayChord');
   if(chordBtn){
-    const allOn = VOICE_ORDER.every(p=>state.playOn[p]);
+    const allOn = VOICE_ORDER.every(isOn);
+    chordBtn.setAttribute('aria-pressed', String(allOn));
     chordBtn.classList.toggle('on', allOn);
     chordBtn.textContent = (allOn?'🔊 ':'🔉 ')+t('fullChord');
   }
@@ -1420,23 +1427,31 @@ function stopPartTone(part, ctx){
   fadeStop(state.tones[part], ctx, ctx.currentTime+0.02);
   delete state.tones[part];
 }
-async function togglePartPlay(part){
-  state.playOn[part] = !state.playOn[part];
+async function syncSelectedTones(){
   renderVoiceToggleRow();
-  // works whether or not practice is "running" — lets the user preview any voice's pitch
-  // beforehand, not just while a chord is actively counting down.
+  const epoch = state.previewEpoch;
   const ctx = await ensureAudioCtx();
-  if(state.playOn[part]) playPartTone(part, ctx); else stopPartTone(part, ctx);
-}
-async function toggleWholeChord(){
-  const allOn = VOICE_ORDER.every(p=>state.playOn[p]);
-  const turnOn = !allOn;
-  const ctx = await ensureAudioCtx();
+  if(epoch!==state.previewEpoch) return;
   VOICE_ORDER.forEach(p=>{
-    state.playOn[p] = turnOn;
-    if(turnOn) playPartTone(p, ctx); else stopPartTone(p, ctx);
+    if(state.playOn[p]) playPartTone(p, ctx); else stopPartTone(p, ctx);
   });
-  renderVoiceToggleRow();
+}
+function togglePartPlay(part){
+  if(state.preparing) return;
+  if(!state.running && !state.previewMode){
+    // Before Start, the first voice button is a solo preview, not an auto-play chord.
+    state.previewMode = true;
+    VOICE_ORDER.forEach(p=>{ state.playOn[p] = false; });
+  }
+  state.playOn[part] = !state.playOn[part];
+  return syncSelectedTones();
+}
+function toggleWholeChord(){
+  if(state.preparing) return;
+  const turnOn = !(state.running || state.previewMode) || !VOICE_ORDER.every(p=>state.playOn[p]);
+  if(!state.running) state.previewMode = true;
+  VOICE_ORDER.forEach(p=>{ state.playOn[p] = turnOn; });
+  return syncSelectedTones();
 }
 function renderProgressRow(){
   const wrap = document.getElementById('progressRow');
@@ -1458,7 +1473,7 @@ function renderProgressRow(){
 /* ====================== Audio engine ====================== */
 async function ensureAudioCtx(){
   if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-  if(state.audioCtx.state==='suspended') await state.audioCtx.resume();
+  if(state.audioCtx.state==='suspended'||state.audioCtx.state==='interrupted') await state.audioCtx.resume();
   return state.audioCtx;
 }
 function makeTone(ctx, freq){
@@ -1517,7 +1532,7 @@ function setToggleLabel(id, on, offKey, onKey){
   el.classList.toggle('on', on);
 }
 
-async function ensureMicStream(){
+async function ensureMicStream(stillCurrent=()=>true){
   if(state.micStream && state.micStream.getAudioTracks().some(tr=>tr.readyState==='live')) return state.micStream;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     // this is the case that produces NO permission prompt at all — usually means the page
@@ -1528,9 +1543,11 @@ async function ensureMicStream(){
   }
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}});
+    if(!stillCurrent()){ stream.getTracks().forEach(tr=>tr.stop()); return null; }
     state.micStream = stream;
     return stream;
   }catch(err){
+    if(!stillCurrent()) return null;
     let msg = 'micNoPermission';
     if(err && err.name==='NotAllowedError') msg = 'micDenied';
     else if(err && err.name==='NotFoundError') msg = 'micNotFound';
@@ -1540,21 +1557,92 @@ async function ensureMicStream(){
   }
 }
 
+const AUDIO_CLOCK_POLL_MS=45;
+const sleepClockTick=()=>new Promise(resolve=>setTimeout(resolve,AUDIO_CLOCK_POLL_MS));
+function clockNearlyRealTime(ctx, a0, w0, a1, w1){
+  const wall=w1-w0, audio=(a1-a0)*1000;
+  return ctx.state==='running' && audio>0 && wall>0 && wall<180 &&
+    Math.abs(audio-wall)<=Math.max(15,wall*0.23);
+}
+async function waitForStableCountClock(ctx,stillCurrent,settleMs){
+  let now=performance.now(), previousWall=now, previousAudio=ctx.currentTime;
+  let stableMs=0, stableTicks=0;
+  const giveUp=now+8000;
+  while(stillCurrent()&&now<giveUp){
+    await sleepClockTick();
+    if(!stillCurrent()) return false;
+    now=performance.now(); const audio=ctx.currentTime;
+    const isStable=clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now);
+    if(isStable){ stableMs+=now-previousWall; stableTicks++; }
+    else {
+      stableMs=0; stableTicks=0;
+    }
+    previousWall=now; previousAudio=audio;
+    if(stableMs>=settleMs&&stableTicks>=8) return true;
+  }
+  return false;
+}
+function freshPracticeAudio(){
+  // On the iMac an old context reported running but its render/output clocks stayed frozen.
+  // Retire it, then create the replacement inside the same explicit Start gesture.
+  const previous=state.audioCtx;
+  state.audioCtx=null;
+  if(previous&&previous.state!=='closed'){
+    try{Promise.resolve(previous.close()).catch(()=>{});}
+    catch(e){}
+  }
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  state.audioCtx=ctx;
+  return ctx;
+}
+async function resumePracticeAudio(ctx){
+  if(ctx.state==='running') return;
+  let timer;
+  try{
+    // Issue resume before the first await when Start creates the context. Safari may need the gesture.
+    const resume=ctx.resume();
+    await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio resume timed out')),3500);})]);
+  }catch(e){throw e;}
+  finally{clearTimeout(timer);}
+}
 async function startPractice(){
-  if(!state.targetPart) return;
+  if(!state.targetPart||state.preparing||state.running) return;
   stopAll();
-  const ctx = await ensureAudioCtx();
-  await ensureMicStream();
-  state.chartHistory = []; state.latestPoint = {voiced:false}; state.inTuneStreak = 0; state.chordIndex = 0;
-  state.running = true;
-  document.getElementById('btnStart').disabled = true;
-  document.getElementById('btnStop').disabled = false;
-  document.getElementById('btnMicToggle').disabled = true;
-  renderProgressRow();
-  updateStatus('seqCountIn');
-  playCountIn();
-  startListening();
-  state.chartRafId = requestAnimationFrame(chartTickLoop);
+  const epoch=state.practiceEpoch;
+  const stillCurrent=()=>state.practiceEpoch===epoch;
+  state.preparing=true;
+  updateStatus('seqAudioWarmup');
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('btnStop').disabled=false;
+  document.getElementById('btnMicToggle').disabled=true;
+  try{
+    const ctx=freshPracticeAudio();
+    await resumePracticeAudio(ctx);
+    if(!stillCurrent()) return;
+    const captureStream=await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
+    await resumePracticeAudio(ctx);
+    if(!stillCurrent()) return;
+    // Connect the mic graph before measuring output-clock stability, not after the beats are queued.
+    if(captureStream) await startListening(captureStream,stillCurrent,ctx);
+    if(!stillCurrent()) return;
+    primeCountInAudio(ctx);
+    // The iMac's first stall began about half a second after mic connection and a second
+    // one followed. A full 1.5 s of continuous progression rejects both before we count.
+    const settleMs=captureStream?1500:1100;
+    if(!await waitForStableCountClock(ctx,stillCurrent,settleMs)){
+      if(stillCurrent()){stopAll();updateStatus('seqAudioRetry');}
+      return;
+    }
+    state.chartHistory=[]; state.latestPoint={voiced:false}; state.inTuneStreak=0; state.chordIndex=0;
+    state.preparing=false; state.running=true;
+    renderVoiceToggleRow(); renderProgressRow();
+    if(state.listening) document.getElementById('btnMicToggle').disabled=false;
+    playCountIn();
+    state.chartRafId=requestAnimationFrame(chartTickLoop);
+  }catch(e){
+    if(stillCurrent()){stopAll(); updateStatus('seqAudioRetry');}
+  }
 }
 
 function scheduleClick(ctx, when, accent){
@@ -1566,6 +1654,20 @@ function scheduleClick(ctx, when, accent){
   gain.gain.linearRampToValueAtTime(accent?0.4:0.28, when+0.004);
   gain.gain.linearRampToValueAtTime(0, when+0.05);
   osc.start(when); osc.stop(when+0.06);
+  return osc;
+}
+function schedulePracticeClick(ctx, when, accent){
+  const osc = scheduleClick(ctx, when, accent);
+  state.practiceClicks.add(osc);
+  osc.addEventListener('ended',()=>state.practiceClicks.delete(osc),{once:true});
+}
+function primeCountInAudio(ctx){
+  // Feed the output engine a short intentional silence, without a practice
+  // tone or click, before the four scheduled notes on first use.
+  const source = ctx.createBufferSource();
+  source.buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate*0.15), ctx.sampleRate);
+  source.connect(ctx.destination);
+  source.start();
 }
 async function toggleMetronome(){
   state.metronomeOn = !state.metronomeOn;
@@ -1576,25 +1678,54 @@ async function toggleMetronome(){
     scheduleClick(ctx, ctx.currentTime+0.02, true);
   }
 }
-function msUntilAudioTime(t){
+function atAudioTime(timerKey, when, callback){
   const ctx = state.audioCtx;
-  return Math.max(0, (t - ctx.currentTime)*1000);
+  function check(){
+    state[timerKey] = null;
+    if(!state.running || state.audioCtx!==ctx) return;
+    const waitMs = (when-ctx.currentTime)*1000;
+    // setTimeout runs on wall time, even if Safari pauses/reconfigures the
+    // audio engine. Recheck the audio clock before starting the chord.
+    if(waitMs>3){ state[timerKey] = setTimeout(check, Math.max(8, waitMs)); return; }
+    callback();
+  }
+  const waitMs = (when-ctx.currentTime)*1000;
+  state[timerKey] = setTimeout(check, Math.max(8, waitMs));
 }
 function playCountIn(){
-  const ctx = state.audioCtx;
-  const beatSec = beatDurationMs()/1000;
-  // nextClickTime is a single continuous audio-clock anchor used for every click from here on
-  // (count-in AND every chord boundary) so there's never an audible gap/drift between the
-  // "prep" beats and the "real" beats — they're literally the same uninterrupted metronome grid.
-  state.nextClickTime = ctx.currentTime + 0.05;
+  const ctx=state.audioCtx;
+  const beatSec=beatDurationMs()/1000;
+  const first=ctx.currentTime+0.06;
+  const downbeat=first+4*beatSec;
+  updateStatus('seqCountIn');
   if(state.metronomeOn){
-    for(let i=0;i<4;i++){ scheduleClick(ctx, state.nextClickTime + i*beatSec, i===0); }
+    for(let i=0;i<4;i++) schedulePracticeClick(ctx,first+i*beatSec,i===0);
   }
-  state.nextClickTime += 4*beatSec;
-  state.advanceTimer = setTimeout(()=>{
-    if(!state.running) return;
-    playChordOnset();
-  }, msUntilAudioTime(state.nextClickTime));
+  state.nextClickTime=downbeat;
+  // A stalled context freezes the queued sources too. Retain the remaining audio-time
+  // offsets on this grid. Do not skip, replay, or catch up beats based on wall time.
+  let previousAudio=ctx.currentTime, previousWall=performance.now();
+  let stalledSince=null, lostMs=0;
+  state.countClockWatch=setInterval(()=>{
+    if(!state.running || state.audioCtx!==ctx) return;
+    const now=performance.now(), audio=ctx.currentTime;
+    const wDelta=now-previousWall, aDelta=(audio-previousAudio)*1000;
+    if(wDelta>0) lostMs=(ctx.state!=='running'||aDelta<wDelta*0.55)?lostMs+Math.max(0,wDelta-aDelta):0;
+    if(lostMs>=80&&stalledSince===null){
+      stalledSince=now; updateStatus('seqAudioWaiting');
+      clearTimeout(state.advanceTimer); state.advanceTimer=null;
+    } else if(stalledSince!==null && clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now)){
+      stalledSince=null; updateStatus('seqCountIn');
+      atAudioTime('advanceTimer',downbeat,finishCountIn);
+    } else if(stalledSince!==null && now-stalledSince>=8000){
+    }
+    previousAudio=audio; previousWall=now;
+  },AUDIO_CLOCK_POLL_MS);
+  atAudioTime('advanceTimer',downbeat,finishCountIn);
+}
+function finishCountIn(){
+  clearInterval(state.countClockWatch);state.countClockWatch=null;
+  playChordOnset();
 }
 
 function playChordOnset(){
@@ -1623,14 +1754,14 @@ function playChordOnset(){
   // never recomputed from "now", so there's no drift/gap between chords either.
   const beatSec = beatDurationMs()/1000;
   if(state.metronomeOn){
-    for(let i=0;i<state.beatsPerChord;i++){ scheduleClick(ctx, state.nextClickTime + i*beatSec, i===0); }
+    for(let i=0;i<state.beatsPerChord;i++){ schedulePracticeClick(ctx, state.nextClickTime + i*beatSec, i===0); }
   }
   const chordEndTime = state.nextClickTime + state.beatsPerChord*beatSec;
   state.nextClickTime = chordEndTime;
   // reset pitch-tracking state so the octave-jump guard doesn't freeze the trace against
   // the PREVIOUS chord's last detected pitch — the target just changed, a jump here is expected.
   state.lastGoodPoint = null; state.jumpCandidate = null; state.missCount = 0; state.centsHistory = [];
-  state.advanceTimer = setTimeout(advanceChord, msUntilAudioTime(chordEndTime));
+  atAudioTime('advanceTimer',chordEndTime,advanceChord);
 }
 function advanceChord(){
   if(!state.running) return;
@@ -1660,27 +1791,30 @@ function toggleMic(){
   if(!state.running) return;
   if(state.listening) stopListening(); else startListening();
 }
-async function startListening(){
+async function startListening(preparedStream,stillCurrent=()=>true,preparedAudioContext){
   if(state.listening) return;
   setToggleLabel('btnMicToggle', true, 'micOff','micOn');
   try{
-    const stream = await ensureMicStream();
+    const stream = preparedStream ?? await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
     if(!stream){
       // ensureMicStream() already set a specific status message — don't overwrite it
       setToggleLabel('btnMicToggle', false, 'micOff','micOn');
       return;
     }
-    const ctx = await ensureAudioCtx();
+    const ctx = preparedAudioContext ?? await ensureAudioCtx();
+    if(!stillCurrent()) return;
     const src = ctx.createMediaStreamSource(stream);
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(analyser);
     state.analyser = analyser; state.micSource = src; state.listening = true;
     setMicStatus('micListening', 'ok');
-    document.getElementById('btnMicToggle').disabled = false;
+    if(!state.preparing) document.getElementById('btnMicToggle').disabled = false;
     state.lastProcess=0; state.missCount=0; state.lastGoodPoint=null; state.centsHistory=[]; state.jumpCandidate=null;
     loopPitch(performance.now());
   }catch(err){
+    if(!stillCurrent()) return;
     setMicStatus('micInitFail', 'err');
     setToggleLabel('btnMicToggle', false, 'micOff','micOn');
   }
@@ -1690,16 +1824,23 @@ function stopListening(){
   if(state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId=null;
   if(state.micStream){ state.micStream.getTracks().forEach(tr=>tr.stop()); }
+  if(state.micSource){try{state.micSource.disconnect();}catch{} state.micSource=null;}
   state.micStream=null; state.analyser=null;
   setMicStatus('micNotEnabled');
   setToggleLabel('btnMicToggle', false, 'micOff','micOn');
 }
 function stopAll(){
+  state.practiceEpoch++; state.preparing=false;
   if(state.advanceTimer){ clearTimeout(state.advanceTimer); state.advanceTimer=null; }
+  if(state.countClockWatch!==null){clearInterval(state.countClockWatch);state.countClockWatch=null;}
+  for(const click of state.practiceClicks){ try{ click.stop(); }catch(e){} }
+  state.practiceClicks.clear();
   if(state.chartRafId){ cancelAnimationFrame(state.chartRafId); state.chartRafId=null; }
   stopAllTones();
   state.running = false;
   stopListening();
+  if(state.targetPart) renderVoiceToggleRow();
+  updateStatus('seqDefault');
   document.getElementById('btnStart').disabled = false;
   document.getElementById('btnStop').disabled = true;
   document.getElementById('btnMicToggle').disabled = true;
