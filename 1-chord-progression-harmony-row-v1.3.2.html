@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和弦進行音準練習｜TCMC</title>
+<style>
+  :root{
+    --charcoal:#2E3A3F; --charcoal-2:#232C30; --charcoal-3:#20292D;
+    --teal:#0B6E6E; --teal-bright:#2FBFAA; --teal-soft:#8FD9C8;
+    --gold:#E8A33D; --green:#33D17A; --amber:#F2B84B; --paper:#EAF2F1;
+    --muted:#8FA3A0; --danger:#E2685A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #33424A 0%, var(--charcoal) 55%, #232C30 100%);
+    color:var(--paper);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px;}
+  header{margin-bottom:22px;}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--teal-bright);font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+  h1{font-family:"Noto Serif TC",serif;font-size:clamp(22px,4vw,30px);margin:0 0 6px;font-weight:700;color:#fff;}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:640px;}
+  .header-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .lang-btn{
+    padding:6px 14px;border-radius:20px;border:1.5px solid rgba(234,242,241,0.2);
+    background:rgba(255,255,255,0.03);color:var(--paper);font-size:12.5px;font-weight:700;
+    cursor:pointer;letter-spacing:.05em;transition:all .15s ease;flex:none;
+  }
+  .lang-btn:hover{border-color:var(--teal-bright);color:#fff;}
+  .howto ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.75;color:var(--paper);}
+  .howto li{margin-bottom:3px;}
+  .howto .tip{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.7;}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:10px;}
+  .mic-hint{
+    font-size:12px;line-height:1.6;color:var(--paper);
+    background:rgba(47,191,170,0.08);
+    border-left:3px solid var(--teal-bright);
+    padding:8px 10px;border-radius:6px;
+    margin:2px 0 10px 0;
+  }
+  .note b{color:var(--paper);}
+  footer{margin-top:26px;font-size:12px;color:var(--muted);text-align:center;line-height:1.8;}
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+    border:1px solid rgba(234,242,241,0.09);border-radius:14px;padding:18px 20px;margin-bottom:16px;
+  }
+  .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700;}
+
+  .btn{padding:12px 20px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;cursor:pointer;transition:transform .1s ease, opacity .15s ease;}
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--teal-bright);color:#0d1f1d;}
+  .btn-stop{background:var(--danger);color:#2b0d09;}
+  .btn-ghost{background:rgba(255,255,255,0.06);color:var(--paper);border:1px solid rgba(234,242,241,0.18);}
+  .btn-ghost.on{background:rgba(232,163,61,0.22);border-color:var(--gold);color:#fff;}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn-back{
+    display:inline-flex;align-items:center;gap:4px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(234,242,241,0.18);
+    color:var(--paper);font-size:13px;font-weight:600;
+    cursor:pointer;padding:7px 14px;border-radius:8px;
+    margin-bottom:14px;margin-right:10px;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .btn-back:hover{border-color:var(--teal-bright);color:#fff;}
+  .btn-back:hover{color:var(--teal-bright);}
+  .btn-sm{padding:7px 14px;font-size:13px;border-radius:8px;}
+
+  .voice-toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .voice-toggle{opacity:.55;}
+  .voice-toggle.on{opacity:1;background:rgba(47,191,170,0.16);border-color:var(--teal-bright);}
+  .voice-toggle.is-target{border-color:var(--gold)!important;}
+  .voice-toggle.is-target.on{background:rgba(232,163,61,0.2);box-shadow:0 0 0 1.5px var(--gold);}
+  .config-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .config-table th,.config-table td{padding:9px 10px;text-align:center;border:1px solid rgba(234,242,241,0.12);white-space:nowrap;}
+  .config-table thead th{color:var(--teal-bright);font-weight:700;background:rgba(255,255,255,0.03);}
+  .config-table tbody th{color:var(--paper);font-weight:800;background:rgba(255,255,255,0.02);}
+  .config-scroll{overflow-x:auto;}
+  .config-target-label{color:var(--gold);font-size:13px;font-weight:800;margin:0 0 8px;}
+  .config-table td.is-target-col{background:rgba(47,191,170,0.10);}
+  .config-table thead th.is-target-col{background:rgba(47,191,170,0.19);}
+  .config-table tbody tr.is-singing-part th,.config-table tbody tr.is-singing-part td{background:rgba(232,163,61,0.15);}
+  .config-table tbody tr.is-singing-part th{color:var(--gold);}
+  .config-table tbody tr.is-singing-part td.is-target-col{background:rgba(232,163,61,0.28);box-shadow:inset 0 0 0 1px var(--gold);font-weight:800;}
+  .config-table td{position:relative;}
+  .config-table .note-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;}
+  .config-table .tone-degree{position:absolute;top:2px;right:4px;font-size:9px;font-weight:700;color:var(--teal-bright);line-height:1.35;opacity:.85;text-align:right;}
+  .config-table .tone-et{display:block;font-size:8px;font-weight:600;color:var(--amber);opacity:.9;}
+  .config-table .tappable-cell{cursor:pointer;transition:background .1s ease;touch-action:manipulation;}
+  .config-table .tappable-cell:active{background:rgba(47,191,170,0.28)!important;}
+  .config-table .tappable-cell.cell-flash{background:var(--teal-bright)!important;color:#0d1f1d!important;}
+  .config-table .tappable-cell.cell-flash .tone-degree{color:#0d1f1d!important;}
+  .config-table .tappable-cell.cell-flash .tone-et{color:#0d1f1d!important;}
+  .config-table .tappable-cell.cell-flash .note-sub{color:#0d1f1d!important;}
+  .config-table .tappable-header{cursor:pointer;transition:background .1s ease;touch-action:manipulation;}
+  .config-table .tappable-header:active{background:rgba(47,191,170,0.28)!important;}
+  .config-table .tappable-header.cell-flash{background:var(--teal-bright)!important;color:#0d1f1d!important;}
+
+  .prog-list{display:flex;flex-direction:column;gap:10px;}
+  .prog-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:rgba(255,255,255,0.03);border:1.5px solid rgba(234,242,241,0.14);
+    border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .12s ease;
+  }
+  .prog-item:hover{border-color:var(--teal-bright);background:rgba(47,191,170,0.06);}
+  .prog-item .name{font-weight:700;font-size:15px;color:#fff;}
+  .prog-item .romans{color:var(--muted);font-size:12.5px;margin-top:2px;}
+
+  .key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media (max-width:520px){ .key-grid{grid-template-columns:repeat(3,1fr);} }
+  .key-btn{
+    padding:16px 8px;border-radius:10px;border:1.5px solid rgba(234,242,241,0.16);
+    background:rgba(255,255,255,0.03);color:var(--paper);font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .key-btn.available:hover{border-color:var(--teal-bright);background:rgba(47,191,170,0.1);}
+  .key-btn.unavailable{opacity:.28;cursor:not-allowed;color:var(--muted);}
+  .key-btn .margin-note{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:3px;}
+
+  .voice-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media (max-width:520px){ .voice-grid{grid-template-columns:repeat(2,1fr);} }
+  .voice-btn{padding:18px 10px;border-radius:10px;border:1.5px solid rgba(234,242,241,0.16);background:rgba(255,255,255,0.03);color:var(--paper);font-size:16px;font-weight:800;cursor:pointer;}
+  .voice-btn:hover{border-color:var(--teal-bright);background:rgba(47,191,170,0.1);}
+  .voice-btn .range{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:4px;}
+
+  .progress-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .current-chord-big{font-size:44px;font-weight:800;color:var(--gold);line-height:1.1;margin-bottom:4px;font-family:"Noto Serif TC",serif;}
+  .current-chord-big .of{font-size:14px;color:var(--muted);font-weight:600;margin-left:10px;}
+  .chord-pill{
+    flex:1;min-width:56px;text-align:center;padding:10px 6px;border-radius:8px;
+    background:rgba(255,255,255,0.04);border:1.5px solid rgba(234,242,241,0.12);
+    color:var(--muted);font-size:13px;font-weight:700;transition:all .15s ease;
+    cursor:pointer;touch-action:manipulation;
+  }
+  .chord-pill.current{background:rgba(232,163,61,0.22);border-color:var(--gold);color:#fff;box-shadow:0 0 0 1.5px var(--gold);}
+  .chord-pill.done{opacity:.5;}
+  .chord-pill.cell-flash{background:var(--teal-bright)!important;border-color:var(--teal-bright)!important;color:#0d1f1d!important;}
+
+  .tempo-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+  .tempo-row label{font-size:13px;color:var(--muted);font-weight:700;}
+  .tempo-row input[type=range]{flex:1;min-width:140px;accent-color:var(--teal-bright);}
+  .tempo-val{font-size:14px;font-weight:800;color:#fff;min-width:70px;}
+
+  .transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px;}
+  .status-line{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;}
+  .dot.ok{background:var(--green);box-shadow:0 0 8px var(--green);}
+  .dot.err{background:var(--danger);}
+  .seq-status{font-size:13.5px;color:var(--paper);background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 12px;margin-top:8px;border-left:3px solid var(--teal-bright);}
+
+  .readout{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;}
+  .readout .item{font-size:12.5px;color:var(--muted);}
+  .readout .item b{display:block;font-size:19px;color:#fff;font-weight:700;margin-top:1px;}
+  .readout .item b.tune-ok{color:var(--green);}
+  .readout .item b.tune-high,.readout .item b.tune-low{color:var(--amber);}
+  canvas{width:100%;height:280px;display:block;border-radius:10px;}
+  .vl-summary{margin-top:16px;padding-top:12px;border-top:1px solid rgba(234,242,241,.18);}
+  .vl-summary h3{font-size:15px;line-height:1.35;color:var(--paper);margin:0 0 6px;}
+  .vl-key{display:flex;gap:5px 14px;flex-wrap:wrap;color:var(--paper);font-size:11.5px;margin:0 0 8px;}
+  .vl-key span{display:inline-flex;align-items:center;gap:5px;}
+  .vl-key i{width:14px;display:inline-block;border-top:2px solid #fff;}
+  .vl-key i.vl-target{border-color:var(--gold);}
+  .vl-key i.vl-band{border-top:5px solid #37aa81;}
+  .vl-grid{display:grid;grid-template-columns:52px minmax(0,1fr);overflow:hidden;border:1px solid rgba(234,242,241,.15);border-radius:8px;background:#20292d;}
+  .vl-grid canvas{display:block;max-width:100%;}
+  .vl-axis{width:52px;height:166px;}
+  .vl-chart-body{position:relative;min-width:0;}
+  .vl-plot{width:100%;height:166px;}
+  .vl-scroll{overflow-x:auto;overflow-y:hidden;height:18px;scrollbar-width:thin;}
+  .vl-scroll:focus-visible{outline:1px solid var(--gold);outline-offset:-2px;}
+  .vl-scroll > div{height:1px;}
+  .vl-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+  .vl-actions button{min-height:36px;padding:4px 9px;font-size:12px;}
+  .vl-detail{margin-top:8px;}
+  .vl-chart-body{touch-action:pan-y;}
+  .sing-review-feedback{margin-top:12px;padding:10px 12px;border:1px solid rgba(234,242,241,.18);border-radius:10px;color:var(--paper);background:rgba(234,242,241,.04);}
+  .sing-review-feedback[data-kind=pass]{color:#a5f2c1;background:rgba(51,209,122,.14);border-color:rgba(51,209,122,.5);}
+  .sing-review-feedback[data-kind=retry]{color:#ffd08d;background:rgba(232,163,61,.12);border-color:rgba(232,163,61,.4);}
+  .sing-review-feedback strong{font-size:1rem;line-height:1.5;}
+  .vl-key i.vl-provisional{border-top-style:dashed;border-color:#b7c4c7;}
+  .pitch-options{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0;color:var(--paper);font-size:13px;}
+  .pitch-options label{display:inline-flex;align-items:center;gap:6px;}
+  .pitch-options select{color:var(--paper);background:#232C30;border:1px solid rgba(234,242,241,.25);padding:5px;border-radius:5px;font:inherit;}
+  [hidden]{display:none!important;}
+  .round-tolerance{margin:10px 0 14px;padding:0 10px 4px;border:1px solid rgba(234,242,241,.18);border-radius:8px;}
+  .round-tolerance label{font-size:13px;color:var(--paper);}
+  .round-tolerance-row{display:flex;align-items:center;gap:10px;margin-top:6px;}
+  .round-tolerance-row input{min-width:0;flex:1;width:100%;accent-color:#2FBFAA;}
+  .round-tolerance-row output{min-width:52px;text-align:right;color:var(--paper);font-variant-numeric:tabular-nums;}
+  .live-axes-label,.live-refs-note,.live-overview{font-size:12px;color:var(--muted,#a7b7b9);margin:5px 0;overflow-wrap:anywhere;}
+  .live-refs-note:empty{display:none;}
+  #chordOverview{height:214px;margin-top:4px;}
+  #chart{height:178px;margin-top:4px;}
+  .transport-audio{display:inline-flex;align-items:center;gap:10px;max-width:100%;min-width:0;}
+  .transport-audio .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;}
+  .transport-audio #btnHarmony{opacity:1;}
+  .transport-audio #btnHarmony.on{background:rgba(47,191,170,.18);border-color:var(--teal-bright);}
+  #harmonyHint{margin:0 0 7px;}
+  .live-overview{margin-top:9px;}
+  .live-overview > summary{cursor:pointer;color:var(--paper,#EAF2F1);padding:4px 0;}
+  .live-harmony-title{font-size:14px;color:var(--paper,#EAF2F1);font-weight:650;margin:9px 0 5px;}
+</style>
+<style>.tcmc-help>summary{cursor:pointer;font-size:.92rem;font-weight:600;line-height:1.4;padding:6px 0;list-style:none}.tcmc-help>summary::-webkit-details-marker{display:none}.tcmc-help>summary::after{content:" ▾"}.tcmc-help[open]>summary::after{content:" ▴"}.tcmc-help:not([open])>:not(summary){display:none}.tcmc-help>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div class="eyebrow" id="txtEyebrow">TCMC · Harmony Ears</div>
+      <button class="lang-btn" id="btnLang" onclick="toggleLang()">EN</button>
+    </div>
+    <h1 id="txtH1">和弦進行音準練習</h1>
+    <div class="sub" id="txtSub">選一條和弦進行，選調，選你要唱的聲部，跟著節奏一路唱過整條和弦進行。</div>
+  </header>
+
+  <!-- SCREEN 1: progression select -->
+  <div id="screenProg" class="screen">
+    <div class="card howto"><details class="tcmc-help"><summary>說明 / Help</summary>
+
+      <h2 id="txtHowtoTitle">使用方式</h2>
+      <ol id="howtoList"></ol>
+      <div class="tip" id="txtHowtoTip"></div>
+</details>
+    </div>
+    <div class="card">
+      <h2 id="txtProgHeader">選擇和弦進行</h2>
+      <div class="prog-list" id="progList"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: key select -->
+  <div id="screenKey" class="screen" style="display:none;">
+    <button class="btn-back" id="btnBackProg" onclick="goToScreen('screenProg')">← 換一條和弦進行</button>
+    <div class="card">
+      <h2 id="keyHeader">選擇調性</h2>
+      <div class="key-grid" id="keyGrid"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: practice -->
+  <div id="screenPractice" class="screen" style="display:none;">
+    <button class="btn-back" id="btnBackKeyFromPractice" onclick="goToScreen('screenKey')">← 換調</button>
+    <button class="btn-back" id="btnChangeProg" onclick="goToScreen('screenProg')">🔀 換和弦進行</button>
+    <div class="card">
+      <h2 id="practiceHeader">和弦進行進度</h2>
+      <div class="current-chord-big" id="currentChordBig">—</div>
+      <div class="progress-row" id="progressRow"></div>
+      <div class="voice-toggle-row" id="targetSwitchRow"></div>
+      <div class="voice-toggle-row" id="voiceToggleRow"></div>
+      <div class="voice-toggle-row">
+        <button type="button" id="btnPlayChord" class="btn btn-ghost btn-sm voice-toggle" onclick="toggleWholeChord()">🔊 整個和弦</button>
+      </div>
+      <div class="tempo-row">
+        <label id="txtTempo">速度</label>
+        <input type="range" id="tempoSlider" min="40" max="160" value="70" oninput="onTempoChange()">
+        <span class="tempo-val" id="tempoVal">70 BPM</span>
+        <button type="button" id="btnMetronome" class="btn btn-ghost btn-sm voice-toggle on" onclick="toggleMetronome()">🔔 節拍器</button>
+      </div>
+      <div class="transport">
+        <button class="btn btn-primary" id="btnStart" onclick="startPractice()">▶ 開始</button>
+        <button class="btn btn-stop" id="btnStop" onclick="stopForReview()" disabled>■ 停止</button>
+        <button type="button" id="btnLoop" class="btn btn-ghost btn-sm voice-toggle" onclick="toggleLoop()">🔁 重複</button>
+        <div class="transport-audio">
+          <button type="button" id="btnHarmony" class="btn btn-ghost btn-sm voice-toggle" aria-pressed="false" aria-describedby="harmonyHint" onclick="toggleHarmony()"></button>
+          <button class="btn btn-ghost" id="btnMicToggle" onclick="toggleMic()" disabled>🎤 開啟麥克風</button>
+        </div>
+        <div class="status-line">
+          <span class="dot" id="micDot"></span>
+          <span id="micText">麥克風未啟用</span>
+        </div>
+      </div>
+      <p id="harmonyHint" class="note"></p>
+      <div class="mic-hint" id="micHint"></div>
+      <label class="note" style="display:block;margin-top:8px"><input id="keepTakeAudio" type="checkbox" autocomplete="off"> <span id="keepTakeAudioLabel"></span></label>
+      <div class="note" id="keepTakeAudioHint"></div>
+      <div class="seq-status" id="seqStatus">按「開始」練習；也可以先點聲部或「整個和弦」試聽。</div>
+    </div>
+    <div class="card">
+      <button type="button" id="btnToggleConfigTable" class="btn btn-ghost btn-sm" aria-controls="configTableWrap" aria-expanded="true" onclick="toggleConfigTable()">📋 隱藏全曲配置表</button>
+      <div id="configTableWrap" style="margin-top:12px;"></div>
+    </div>
+    <div class="card">
+    <div class="pitch-options">
+      <label><input type="checkbox" id="chkLine" checked onchange="syncPracticeView()"><span id="txtLineToggle"></span></label>
+      <label><span id="txtSmooth"></span><select id="smoothLevel" aria-describedby="txtSmoothHelp" onchange="state.smooth=+this.value;drawChart()"><option value="5"></option><option value="10"></option></select></label>
+      <span id="txtSmoothHelp"></span>
+    </div>
+    <details class="tcmc-help round-tolerance" id="roundToleranceSettings">
+      <summary id="roundToleranceTitle"></summary>
+      <label for="roundTolerance" id="roundToleranceLabel"></label>
+      <div class="round-tolerance-row">
+        <input type="range" id="roundTolerance" min="6" max="200" step="1" value="20" aria-describedby="roundToleranceNote" oninput="setNextTolerance(this.value)">
+        <output id="roundToleranceValue" for="roundTolerance">±20¢</output>
+      </div>
+      <p id="roundToleranceNote" class="note"></p>
+    </details>
+    <div id="pitchLive">
+      <div id="liveOverviewLabel" class="live-harmony-title"></div>
+      <canvas id="chordOverview" role="img" aria-labelledby="liveOverviewLabel" aria-describedby="chordOverviewLabels txtChartNote"></canvas>
+      <p class="live-refs-note" id="chordOverviewLabels"></p>
+      <details id="liveOverview" class="live-overview" open><summary id="liveAxesLabel"></summary><canvas id="chart" role="img" aria-labelledby="liveAxesLabel"></canvas></details>
+      <div class="readout">
+        <div class="item"><span id="txtReadoutHz">目前音高</span><b id="curHz">—</b></div>
+        <div class="item"><span id="txtReadoutCents">與目標偏差</span><b id="curCents">—</b></div>
+        <div class="item"><span id="txtReadoutJudge">判定</span><b id="curJudge">—</b></div>
+      </div>
+    </div>
+    <div class="sing-review-feedback" id="reviewBadge" role="status" hidden></div>
+    <div id="takeDownloadPanel" hidden style="margin-top:8px">
+      <button type="button" class="btn btn-ghost btn-sm" id="downloadTakeAudio" onclick="downloadCapture('audio')"></button>
+      <button type="button" class="btn btn-ghost btn-sm" id="downloadTakeTiming" onclick="downloadCapture('data')"></button>
+      <div class="note" id="takeCaptureStatus" role="status"></div>
+    </div>
+        <section class="vl-summary" id="vlSummary" hidden aria-labelledby="vlTitle">
+          <h3 id="vlTitle">聲線圖</h3>
+          <p class="vl-key"><span><i></i><span id="vlSung"></span></span><span><i class="vl-provisional"></i><span id="vlProvisional"></span></span><span><i class="vl-target"></i><span id="vlRef"></span></span><span><i class="vl-band"></i><span id="vlTol"></span></span></p>
+          <div class="vl-grid">
+            <canvas class="vl-axis" id="vlAxis" aria-hidden="true"></canvas>
+            <div class="vl-chart-body" id="vlChartBody">
+              <canvas class="vl-plot" id="vlPlot" role="img" aria-describedby="vlDetail"></canvas>
+              <div class="vl-scroll" id="vlScroll" tabindex="0" role="region"><div id="vlTrack"></div></div>
+            </div>
+          </div>
+          <div class="vl-actions">
+            <button class="btn btn-ghost" type="button" id="vlPrev"></button>
+            <button class="btn btn-ghost" type="button" id="vlNext"></button>
+            <button class="btn btn-ghost" type="button" id="vlZoom" aria-pressed="false"></button>
+          </div>
+          <p class="note vl-detail" id="vlDetail"></p>
+        </section>
+    <div id="reviewActions" hidden>
+      <p class="note" id="reviewHint"></p>
+      <div class="transport">
+        <button class="btn btn-ghost" id="btnReviewRetry" onclick="readyToRepeat()"></button>
+        <button class="btn btn-primary" id="btnReviewDone" onclick="confirmReview()"></button>
+      </div>
+    </div>
+    <p class="note" id="reviewFinal" hidden role="status"></p>
+    <p class="note" id="reviewPracticeInfo"></p>
+      <details class="tcmc-help"><summary>說明：圖例 / Chart guide</summary>
+<div class="note" id="txtChartNote"></div>
+</details>
+    </div>
+  </div>
+
+  <footer>
+    <span id="txtFooter1"></span><br>
+    <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.3.2</span><br>
+    <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
+  </footer>
+</div>
+
+<script>
+/* ====================== Voice ranges (MIDI) ====================== */
+const VOICE_RANGES = { S:[57,81], A:[53,76], T:[45,74], B:[38,64] }; // A3-A5, F3-E5, A2-D5, D2-E4
+const VOICE_ORDER = ['S','A','T','B'];
+const COMFORT_MARGIN_SEMITONES = 2; // a voicing note must sit at least this far inside the voice range
+
+/* ====================== JI model: root = plain ET, other chord tones = pure ratios above that chord's own root ====================== */
+// This is "lock the chord to the root" tuning: the root itself just sits at its normal
+// equal-tempered chromatic position (so root-to-root motion across a progression is plain ET,
+// no comma bookkeeping needed) — only the OTHER notes within a given chord are tuned to
+// exact 5-limit (or, for the 7th, harmonic-7th) ratios above that chord's own root.
+const CHORD_QUALITY_CENTS = {
+  major: { root:0, third:386.31, fifth:701.96, sixth:884.36 }, // sixth = 5/3 just major sixth (currently unused by any built-in voicing, kept available for future use)
+  minor: { root:0, third:315.64, fifth:701.96 },
+  dim:   { root:0, third:315.64, fifth:582.51 },        // 6/5, 7/5 (used by vii°)
+  dom7:  { root:0, third:386.31, fifth:701.96, seventh:968.83 }, // 5/4, 3/2, 7/4 (harmonic 7th)
+  min7:  { root:0, third:315.64, fifth:701.96, seventh:968.83 }, // same 7th interval as dom7, minor third
+};
+const CHROMATIC_SOLFEGE = ['Do','Ra','Re','Me','Mi','Fa','Se','Sol','Le','La','Te','Ti'];
+// movable-do convention: a minor key's tonic is sung "La" (relative-minor labeling), not "Do" —
+// same 12 syllables, just rotated so index0 lands on La instead of Do.
+const MINOR_CHROMATIC_SOLFEGE = ['La','Te','Ti','Do','Ra','Re','Me','Mi','Fa','Se','Sol','Le'];
+// numeral shown in the config-table cells for each chord tone — language-agnostic (works
+// the same in a future English version without translation), unlike "根音/三音/五音".
+const CHORD_TONE_DEGREE = { root:'1', third:'3', fifth:'5', sixth:'6', seventh:'7' };
+
+/* ====================== Progression data ====================== */
+// TONIC_REF_MIDI: MIDI note treated as the tonic (rootSemitone=0), octave=0, for authoring purposes.
+const TONIC_REF_MIDI = 60;
+
+// The 4 chord-voicing "zones" for 1451 (decoded note-for-note from the 12 reference MIDI
+// files): each zone is 3 distinct function/octave patterns applied to I / IV / V
+// (the final I repeats the first). The 4 zones turn out to be the SAME underlying descending
+// voice-leading spiral just entered at a different point — kept as 4 explicit templates here
+// rather than re-deriving the spiral, since these exact values were verified against the source data.
+const PROGRESSIONS = [
+  {
+    id: '1451',
+    label: 'I – IV – V – I (1-4-5-1)',
+    labelEn: 'I – IV – V – I (1-4-5-1)',
+    chordDefs: [
+      { roman:'I',  rootSemitone:0, quality:'major' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'V',  rootSemitone:7, quality:'major' },
+      { roman:'I',  rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: '6415',
+    label: 'vi – IV – I – V (6m-4-1-5)',
+    labelEn: 'vi – IV – I – V (6m-4-1-5)',
+    chordDefs: [
+      { roman:'vi', rootSemitone:9, quality:'minor' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I',  rootSemitone:0, quality:'major' },
+      { roman:'V',  rootSemitone:7, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      low: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: '16251',
+    label: 'I – vi – ii – V – I (1-6m-2m-5-1)',
+    labelEn: 'I – vi – ii – V – I (1-6m-2m-5-1)',
+    chordDefs: [
+      { roman:'I',  rootSemitone:0, quality:'major' },
+      { roman:'vi', rootSemitone:9, quality:'minor' },
+      { roman:'ii', rootSemitone:2, quality:'minor' },
+      { roman:'V',  rootSemitone:7, quality:'major' },
+      { roman:'I',  rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-1} },
+      ],
+    }
+  },
+  {
+    id: 'threecycle',
+    label: '三度循環（I – vi – IV – ii – vii° – V – iii – I）(1-6m-4-2m-7°-5-3m-1)',
+    labelEn: 'Cycle of Thirds (I – vi – IV – ii – vii° – V – iii – I) (1-6m-4-2m-7°-5-3m-1)',
+    chordDefs: [
+      { roman:'I',    rootSemitone:0,  quality:'major' },
+      { roman:'vi',   rootSemitone:9,  quality:'minor' },
+      { roman:'IV',   rootSemitone:5,  quality:'major' },
+      { roman:'ii',   rootSemitone:2,  quality:'minor' },
+      { roman:'vii°', rootSemitone:11, quality:'dim' },
+      { roman:'V',    rootSemitone:7,  quality:'major' },
+      { roman:'iii',  rootSemitone:4,  quality:'minor' },
+      { roman:'I',    rootSemitone:0,  quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    // NOTE: unlike 1451/6415/16251 (real ear-tested MIDI data), this progression's voicing is a
+    // Voiced with the same pattern-cycle rule as the other progressions: hold 2 common tones,
+    // move the remaining voices by step.
+    // 3 bass notes needed a +1 octave nudge to stay in range: drop-V, octdrop-IV, octdrop-iii.
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0},  A:{func:'third',oct:0},  T:{func:'root',oct:0},   B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0},  A:{func:'root',oct:0},   T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0},   A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-2}, A:{func:'third',oct:-2}, T:{func:'root',oct:-2},  B:{func:'root',oct:-3} },
+        { S:{func:'root',oct:-1},  A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1},  T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1},  B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-iv-i',
+    label: 'I – IV – I (1-4-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-v-i',
+    label: 'I – V – I (1-5-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'V', rootSemitone:7, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-v-iv-i',
+    label: 'I – V – IV – I (1-5-4-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'V', rootSemitone:7, quality:'major' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-vi-i',
+    label: 'I – vi – I (1-6m-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'vi', rootSemitone:9, quality:'minor' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-iii-iv-i',
+    label: 'I – iii – IV – I (1-3m-4-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'iii', rootSemitone:4, quality:'minor' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-iv-v-i-minor',
+    label: 'i – iv – V – i（小調） (1m-4m-5-1m)',
+    labelEn: 'i – iv – V – i (minor) (1m-4m-5-1m)',
+    chordDefs: [
+      { roman:'i', rootSemitone:0, quality:'minor' },
+      { roman:'iv', rootSemitone:5, quality:'minor' },
+      { roman:'V', rootSemitone:7, quality:'major' },
+      { roman:'i', rootSemitone:0, quality:'minor' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-iv-i-v-i',
+    label: 'I – IV – I – V – I (1-4-1-5-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'V', rootSemitone:7, quality:'major' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-vi-vii-i-minor',
+    label: 'i – VI – VII – i（自然小調） (1m-6-7-1m)',
+    labelEn: 'i – VI – VII – i (natural minor) (1m-6-7-1m)',
+    chordDefs: [
+      { roman:'i', rootSemitone:0, quality:'minor' },
+      { roman:'VI', rootSemitone:8, quality:'major' },
+      { roman:'VII', rootSemitone:10, quality:'major' },
+      { roman:'i', rootSemitone:0, quality:'minor' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: '1451-v7',
+    label: 'I – IV – V7 – I (1-4-57-1)',
+    labelEn: 'I – IV – V7 – I (1-4-57-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'V7', rootSemitone:7, quality:'dom7' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'seventh',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-2}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-iv-v7-i-minor',
+    label: 'i – iv – V7 – i（小調） (1m-4m-57-1m)',
+    labelEn: 'i – iv – V7 – i (minor) (1m-4m-57-1m)',
+    chordDefs: [
+      { roman:'i', rootSemitone:0, quality:'minor' },
+      { roman:'iv', rootSemitone:5, quality:'minor' },
+      { roman:'V7', rootSemitone:7, quality:'dom7' },
+      { roman:'i', rootSemitone:0, quality:'minor' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'seventh',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-2}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+    }
+  },
+  {
+    id: 'i-vi7-ii7-v7-i',
+    label: 'I – vi7 – ii7 – V7 – I (1-6m7-2m7-57-1)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'vi7', rootSemitone:9, quality:'min7' },
+      { roman:'ii7', rootSemitone:2, quality:'min7' },
+      { roman:'V7', rootSemitone:7, quality:'dom7' },
+      { roman:'I', rootSemitone:0, quality:'major' },
+    ],
+    keyZoneMap: { C:'high', Db:'high', D:'high', Eb:'high', E:'high', F:'low', Gb:'low', G:'low', Ab:'drop', A:'drop', Bb:'octdrop', B:'octdrop' },
+    zones: {
+      high: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'seventh',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'seventh',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'seventh',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+      ],
+      low: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'seventh',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      drop: [
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:-1}, A:{func:'seventh',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'seventh',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+      octdrop: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'seventh',oct:-2}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'seventh',oct:-2}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-1} },
+      ],
+    }
+  },
+  {
+    id: 'golden-progression',
+    label: '黃金和弦進行（I – V6 – vi – iii6(7) – IV – I6 – ii(7) – V）(1-5(6)-6m-3m(6)7-4-1(6)-2m7-5)',
+    labelEn: 'Golden Progression (I – V6 – vi – iii6(7) – IV – I6 – ii(7) – V) (1-5(6)-6m-3m(6)7-4-1(6)-2m7-5)',
+    chordDefs: [
+      { roman:'I', rootSemitone:0, quality:'major' },
+      { roman:'V6', rootSemitone:7, quality:'major' },
+      { roman:'vi', rootSemitone:9, quality:'minor' },
+      { roman:'iii6', rootSemitone:4, quality:'min7' },
+      { roman:'IV', rootSemitone:5, quality:'major' },
+      { roman:'I6', rootSemitone:0, quality:'major' },
+      { roman:'ii', rootSemitone:2, quality:'min7' },
+      { roman:'V', rootSemitone:7, quality:'major' },
+    ],
+    keyZoneMap: { C:'C', Db:'Db', D:'D', Eb:'Eb', E:'E', F:'F', Gb:'Gb', G:'G', Ab:'Ab', A:'A', Bb:'Bb', B:'B' },
+    zones: {
+      C: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'fifth',oct:0}, T:{func:'root',oct:0}, B:{func:'third',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'seventh',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      Db: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'fifth',oct:0}, T:{func:'root',oct:0}, B:{func:'third',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'seventh',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      D: [
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'root',oct:0}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'fifth',oct:0}, T:{func:'root',oct:0}, B:{func:'third',oct:-1} },
+        { S:{func:'fifth',oct:0}, A:{func:'third',oct:0}, T:{func:'seventh',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      Eb: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      E: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      F: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      Gb: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      G: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      Ab: [
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:0}, A:{func:'fifth',oct:-1}, T:{func:'third',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:0}, A:{func:'root',oct:0}, T:{func:'fifth',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+      ],
+      A: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-1} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+      ],
+      Bb: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-3} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-3} },
+      ],
+      B: [
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'root',oct:-1}, B:{func:'root',oct:-2} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-3} },
+        { S:{func:'root',oct:-1}, A:{func:'fifth',oct:-2}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+        { S:{func:'fifth',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'third',oct:-3} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'fifth',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'fifth',oct:-1}, T:{func:'root',oct:-1}, B:{func:'third',oct:-2} },
+        { S:{func:'fifth',oct:-1}, A:{func:'third',oct:-1}, T:{func:'seventh',oct:-2}, B:{func:'root',oct:-2} },
+        { S:{func:'third',oct:-1}, A:{func:'root',oct:-1}, T:{func:'third',oct:-2}, B:{func:'root',oct:-3} },
+      ],
+    }
+  },
+];
+// Resolve a progression + key into a concrete array of {roman,rootSemitone,quality,voicing} chords.
+// Supports two shapes: a fixed prog.chords (unused now, kept in case a future simple progression
+// doesn't need per-key zone switching) or the zone-based chordDefs+zones+keyZoneMap shape above.
+function getResolvedChords(prog, tonicSemitoneOffset){
+  if(prog.chords) return prog.chords;
+  const zoneName = prog.keyZoneMap[KEY_NAMES[tonicSemitoneOffset]];
+  const zoneVoicings = prog.zones[zoneName];
+  return prog.chordDefs.map((def,i)=>({ ...def, voicing: zoneVoicings[i] }));
+}
+
+const KEY_NAMES = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function noteNameForApproxMidi(approxMidi){
+  const rounded = Math.round(approxMidi);
+  const pc = ((rounded%12)+12)%12;
+  const oct = Math.floor(rounded/12)-1;
+  return NOTE_NAMES[pc]+oct;
+}
+function solfegeForApproxMidi(approxMidi, tonicSemitoneOffset, isMinorKey){
+  const semisFromTonic = Math.round(approxMidi - (TONIC_REF_MIDI+tonicSemitoneOffset));
+  const idx = ((semisFromTonic%12)+12)%12;
+  return (isMinorKey ? MINOR_CHROMATIC_SOLFEGE : CHROMATIC_SOLFEGE)[idx];
+}
+// a progression is "minor key" if its very first chord is the minor tonic 'i' (exact match —
+// distinguishes real minor-key progressions like i-iv-V-i from major-key ones that merely
+// contain a lowercase-roman chord somewhere, e.g. 6415's leading 'vi').
+function isMinorKeyProgression(prog){
+  return !!(prog && prog.chordDefs && prog.chordDefs[0] && prog.chordDefs[0].roman === 'i');
+}
+
+function midiToFreq(midi){ return 440*Math.pow(2,(midi-69)/12); }
+function noteFreqForVoicing(tonicSemitoneOffset, rootSemitone, quality, func, oct){
+  const rootFreq = midiToFreq(TONIC_REF_MIDI + tonicSemitoneOffset + rootSemitone); // root = plain ET
+  const qc = (CHORD_QUALITY_CENTS[quality]||CHORD_QUALITY_CENTS.major)[func];
+  const cents = (qc||0) + oct*1200;
+  return rootFreq * Math.pow(2, cents/1200);
+}
+function midiApproxForVoicing(tonicSemitoneOffset, rootSemitone, quality, func, oct){
+  // approximate ET-equivalent MIDI for range-checking / display purposes only
+  const qc = (CHORD_QUALITY_CENTS[quality]||CHORD_QUALITY_CENTS.major)[func];
+  const cents = (qc||0) + oct*1200;
+  return TONIC_REF_MIDI + tonicSemitoneOffset + rootSemitone + cents/100;
+}
+
+function progressionFitsKey(prog, tonicSemitoneOffset){
+  const chords = getResolvedChords(prog, tonicSemitoneOffset);
+  for(const chord of chords){
+    for(const part of VOICE_ORDER){
+      const vp = chord.voicing[part];
+      if(!vp) continue;
+      const approxMidi = midiApproxForVoicing(tonicSemitoneOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct);
+      const [lo,hi] = VOICE_RANGES[part];
+      if(approxMidi < lo+COMFORT_MARGIN_SEMITONES || approxMidi > hi-COMFORT_MARGIN_SEMITONES) return false;
+    }
+  }
+  return true;
+}
+
+/* ====================== i18n ====================== */
+const LANG_KEY = 'tcmc_chordprog_lang';
+const I18N = {
+  zh: {
+    title:'和弦進行音準練習｜TCMC', eyebrow:'TCMC · Harmony Ears', h1:'和弦進行音準練習',
+    sub:'選一條和弦進行，選調，選你要唱的聲部，跟著節奏一路唱過整條和弦進行。',
+    howtoTitle:'使用方式',
+    howtoSteps:[
+      '選一條和弦進行，再選調性 — 選完調就會直接進入練習畫面，預設從女高音（S）開始。',
+      '在「你要唱：」列隨時切換要練習的聲部（S／A／T／B），不會中斷或重置練習進度。',
+      '選完調性後不會自動播放。可以直接按「開始」聽預設的四個聲部，也可先用聲部按鈕試聽；試聽時選的聲部會用在接下來的練習。',
+      '按「▶ 開始」：先倒數 4 拍，之後每個和弦 4 拍，依序唱完整條和弦進行。對準圖上的金色目標線來唱。',
+    ],
+    howtoTip:'音準說明：每個和弦的根音用十二平均律，三音、五音、七音以純律（純正比例）調音，與十二平均律的音分偏差會標在配置表與圖上。建議戴耳機練習，避免麥克風收到伴奏聲。',
+    chooseProg:'選擇和弦進行', keyHeaderPrefix:'選擇調性 —',
+    backProg:'← 換一條和弦進行', backKey:'← 換調', changeProg:'🔀 換和弦進行',
+    outOfRange:'超出音域',
+
+    practiceHeader:(part,key)=>'和弦進行進度 — 目標聲部 '+part+' · '+key+' 調',
+    youSing:'你要唱：', you:'（你）', fullChord:'整個和弦', tempo:'速度', metronome:'節拍器', loop:'重複',
+    start:'開始', stop:'停止', micOff:'開啟麥克風', micOn:'關閉麥克風',
+    micNotEnabled:'麥克風未啟用', micListening:'聆聽中', micInitFail:'麥克風初始化失敗',
+    micFileProto:'手機用「本機檔案」打開無法要求麥克風，請改用 https 網址開啟',
+    micUnsupported:'此瀏覽器/環境不支援麥克風存取',
+    micDenied:'你拒絕了麥克風權限，請到瀏覽器/系統設定重新允許',
+    micNotFound:'找不到麥克風裝置', micNoPermission:'無法取得麥克風權限',
+    seqDefault:'按「開始」練習；也可以先點聲部或「整個和弦」試聽。',
+    micHint:'🎤 抓不到聲音？請先檢查瀏覽器網址列旁的麥克風權限，確認選到的是正確的輸入裝置（尤其接了藍牙耳機或外接麥克風時，很容易選錯）。',
+    seqAudioWarmup:'正在準備音訊，接著倒數 4 拍……',
+    seqReadyRepeat:'已回到準備狀態，按「開始」再唱本題。',
+    seqAudioWaiting:'音訊暫停，正在等拍子恢復……',
+    seqAudioRetry:'音訊尚未穩定。請再按一次「開始」。',
+    seqAudioReleasing:'正在重新連接音訊，請等「開始」亮起。',
+    seqAudioReload:'音訊裝置沒有釋放。請重新載入頁面再試。',
+    seqCountIn:n=>n?`預備拍 ${n}／4`:'先聽起音，再等四個預備拍……',
+    seqSilentCountIn:n=>n?`預備拍 ${n}／4（無聲）`:'節拍器已關，請看四個預備拍……',
+    seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
+    seqDone:'這條和弦進行唱完了。可以再按「開始」重來一次。',
+    showTable:'📋 顯示全曲配置表', hideTable:'📋 隱藏全曲配置表', tableTarget:(part)=>'★ 你要唱：'+part,
+    tableNote:'格內：唱名（大字）與音名。右上角：該音是和弦的第幾音（1 根音、3 三音、5 五音、6 六音、7 七音），下方是與十二平均律的音分偏差。按住任一格不放可以聽該音，放開才停；按住最上面一列的羅馬數字可以聽整個和弦。',
+    readoutHz:'目前音高', readoutCents:'與目標偏差', readoutJudge:'判定',
+    judgeSilent:'靜音', judgeOk:'✓ 準確', judgeHigh:'偏高', judgeLow:'偏低',
+    chartNote:'上圖顯示 S、A、T、B 四部參考音隨和弦移動。<b>橘線</b>是目標聲部；你的唱音疊在上面，容許範圍內是<b>綠線</b>，超出是<b>紅線</b>。下圖以目標為 0¢，放大看 ±400¢ 內的偏差。',
+    footer1:'此練習需要麥克風權限以偵測音高。請用瀏覽器直接開啟網址；在對話框或 App 內嵌的預覽視窗中可能無法使用麥克風。',
+    footer2:'台灣合唱音樂中心製作 · Harmony Ears', versionPrefix:'App 版本：', langBtn:'EN',
+  },
+  en: {
+    title:'Chord Progression Pitch Trainer｜TCMC', eyebrow:'TCMC · Harmony Ears', h1:'Chord Progression Pitch Trainer',
+    sub:'Pick a chord progression, a key and the voice part you want to sing, then sing your part through the whole progression in time.',
+    howtoTitle:'How to use',
+    howtoSteps:[
+      'Pick a chord progression, then a key — you\'ll land straight in the practice screen, starting on Soprano (S) by default.',
+      'Switch which part you\'re singing anytime from the "You sing:" row (S / A / T / B), without interrupting or resetting your progress.',
+      'After choosing a key, the app stays silent. Press "Start" to hear all four parts by default, or preview selected parts first. Your preview selection carries over into practice.',
+      'Press "▶ Start": a 4-beat count-in, then 4 beats per chord through the whole progression. Line up with the gold target line on the chart.',
+    ],
+    howtoTip:'About the tuning: each chord\'s root is equal-tempered, while its third, fifth and seventh are tuned in just intonation. The offset from equal temperament is shown in the voicing table and on the chart. Headphones are recommended so the microphone doesn\'t pick up the accompaniment.',
+    chooseProg:'Choose a Progression', keyHeaderPrefix:'Choose a Key —',
+    backProg:'← Change Progression', backKey:'← Change Key', changeProg:'🔀 Change Progression',
+    outOfRange:'Out of range',
+
+    practiceHeader:(part,key)=>'Progress — Target part '+part+' · Key of '+key,
+    youSing:'You sing:', you:' (You)', fullChord:'Full Chord', tempo:'Tempo', metronome:'Metronome', loop:'Loop',
+    start:'Start', stop:'Stop', micOff:'Enable Mic', micOn:'Disable Mic',
+    micNotEnabled:'Mic not enabled', micListening:'Listening', micInitFail:'Mic initialization failed',
+    micFileProto:'Mobile browsers can\'t request the mic from a local file — please open the page via an https URL',
+    micUnsupported:'Microphone access isn\'t supported in this browser/environment',
+    micDenied:'Mic permission denied — please allow it again in your browser/system settings',
+    micNotFound:'No microphone found', micNoPermission:'Unable to get microphone permission',
+    seqDefault:'Press "Start" to practice, or tap a voice part or "Full Chord" to preview it.',
+    micHint:'🎤 Not picking up any sound? Check your browser\'s microphone permission (the icon in the address bar) and make sure the right input device is selected — this is easy to get wrong if you have Bluetooth headphones or an external mic connected.',
+    seqAudioWarmup:'Getting audio ready, then a 4-beat count-in…',
+    seqReadyRepeat:'Ready to sing this again. Press Start when ready.',
+    seqAudioWaiting:'Audio paused. Waiting for the count-in to continue…',
+    seqAudioRetry:'Audio did not settle. Press Start again to retry.',
+    seqAudioReleasing:'Resetting audio. Wait for Start to become available.',
+    seqAudioReload:'The audio device did not release. Reload the page to try again.',
+    seqCountIn:n=>n?`Count-in ${n} / 4`:'Listen for your starting note, then four count-in clicks…',
+    seqSilentCountIn:n=>n?`Count-in ${n} / 4 (silent)`:'Metronome off. Watch for the four count-in beats…',
+    seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
+    seqDone:'Progression complete. Press "Start" to go again.',
+    showTable:'📋 Show Voicing Table', hideTable:'📋 Hide Voicing Table', tableTarget:(part)=>'★ You sing: '+part,
+    tableNote:'In each cell: solfège syllable (large) and note name. Top right: which chord tone it is (1 root, 3 third, 5 fifth, 6 sixth, 7 seventh) and, below it, the offset from equal temperament in cents. Press and hold any cell to hear that note for as long as you hold it; press and hold a roman numeral in the top row to hear the whole chord.',
+    readoutHz:'Current Pitch', readoutCents:'Offset from Target', readoutJudge:'Judgement',
+    judgeSilent:'Silent', judgeOk:'✓ In tune', judgeHigh:'Sharp', judgeLow:'Flat',
+    chartNote:'The upper chart shows the S, A, T and B references changing with the chords. <b>Orange</b> marks your target part. Your sung pitch is drawn on top: <b>green</b> within tolerance and <b>red</b> outside it. The lower chart zooms in on ±400¢ with the target at 0¢.',
+    footer1:'This exercise needs microphone access to detect pitch. Open the page directly in a browser; the mic may not work inside chat or in-app preview windows.',
+    footer2:'Produced by Taiwan Choral Music Center · Harmony Ears', versionPrefix:'App Version: ', langBtn:'中文',
+  }
+};
+function detectLang(){
+  try{ const s = localStorage.getItem(LANG_KEY); if(s==='zh'||s==='en') return s; }catch(e){}
+  return ((navigator.language||'').toLowerCase().startsWith('zh')) ? 'zh' : 'en';
+}
+Object.assign(I18N.zh,{
+ liveLine:'顯示即時音高線（預設開啟）', smooth:'聲線靈敏度', smooth5:'平滑', smooth10:'超平滑', smoothHelp:'只影響即時音高線，不影響評分。',
+ reviewPass:p=>`★ 過關！${p}% 在容差內`, reviewFail:p=>`這次還沒過關：${p}% 在容差內（過關 ${Math.round(ROUND_PASS*100)}%）`,
+ reviewShort:'音高資料還不夠', reviewHint:'已停止計分。本題還沒結束，可以重唱或按確定看完整成績。', reviewShortHint:'點「重唱本題」後，再按「開始」。示範、未偵測到音高與起唱前段不計分。',
+ reviewRetry:'重唱本題', reviewDone:'確定，結束本題', reviewEnded:'本題已結束。', reviewState:'已停止，請查看聲線圖和回饋。',
+ reviewFinal:(p,n,tol)=>`容差內 ${p}%｜計分 ${n} 秒｜容差 ±${tol}¢｜過關標準 ${Math.round(ROUND_PASS*100)}%`,
+ reviewInfo:()=>`唱完按「停止」，先看百分比和白線聲線圖（關掉即時音高線也看得到），再按確定結束。試用過關標準：可計分的演唱裡，至少 ${Math.round(ROUND_PASS*100)}% 在±${nextTolerance}¢ 容差內。預備拍和按住和弦表試聽時不計分。建議戴耳機，或關掉正在唱的聲部播放，避免麥克風收到伴奏。`
+});
+Object.assign(I18N.en,{
+ liveLine:'Show live pitch line (on by default)', smooth:'Pitch line sensitivity', smooth5:'Smooth', smooth10:'Extra smooth', smoothHelp:'Live display only. Does not affect scoring.',
+ reviewPass:p=>`★ Passed! ${p}% within tolerance`, reviewFail:p=>`Not passed yet: ${p}% within tolerance (${Math.round(ROUND_PASS*100)}% to pass)`,
+ reviewShort:'Not enough pitch data yet', reviewHint:'Scoring has stopped. Sing again, or confirm and finish to see the full result.', reviewShortHint:'Choose Sing again, then press Start. Playback, missing pitch and the start of the take are not scored.',
+ reviewRetry:'Sing again', reviewDone:'Confirm and finish', reviewEnded:'This round is finished.', reviewState:'Stopped. Check the voice line and feedback.',
+ reviewFinal:(p,n,tol)=>`${p}% within tolerance | ${n} seconds scored | ±${tol}¢ tolerance | ${Math.round(ROUND_PASS*100)}% to pass`,
+ reviewInfo:()=>`Press Stop to see your percentage and the white voice line, even if live pitch is off. Then confirm and finish. Trial pass mark: stay within the ±${nextTolerance}¢ band for at least ${Math.round(ROUND_PASS*100)}% of scored singing. The count-in and held table previews are not scored. Use headphones or mute your target part to keep its playback out of the mic.`
+});
+function t(key){ const value=I18N[state.lang][key];return typeof value==='string'?value.replace(/±20(?=¢| (?:音分|cents))/g,`±${gradingTolerance()}`):value; }
+function progLabel(p){ return (state.lang==='en' && p.labelEn) ? p.labelEn : p.label; }
+
+/* ====================== State ====================== */
+let state = {
+  lang:'zh', status:{key:'seqDefault',args:[]}, micStatus:{key:'micNotEnabled',kind:undefined}, judgeKey:null,
+  progression:null, tonicOffset:null, targetPart:null,
+  running:false, listening:false, chordIndex:0,
+  audioCtx:null, audioRelease:null, tones:{}, previewMode:false, previewEpoch:0, analyser:null, micStream:null, micSource:null,
+  rafId:null, lastProcess:0, missCount:0, lastGoodPoint:null, centsHistory:[], jumpCandidate:null,
+  chartHistory:[], latestPoint:{voiced:false}, chartRafId:null, lastChartTick:0,
+  review:null, reviewed:false, smooth:5, previewHold:false, previewReleaseAt:0,
+  inTuneStreak:0, tempoBpm:70, beatsPerChord:4, advanceTimer:null, preparing:false, practiceEpoch:0, countClockWatch:null, practiceClicks:new Set(), practicePitchCue:null, harmonyOn:false, metronomeOn:true, loopOn:false, chartRange:null, activeMeasure:null, pendingMeasure:null, measureSerial:0, takeCapture:null, 
+};
+const TOLERANCE = 20;
+let nextTolerance=TOLERANCE, roundTolerance=TOLERANCE;
+function gradingTolerance(){return state.review?.tol??((state.running||state.preparing||(typeof practicePreparing!=='undefined'&&practicePreparing))?roundTolerance:nextTolerance);}
+function setNextTolerance(value){
+  if(state.running||state.preparing||(typeof practicePreparing!=='undefined'&&practicePreparing))return;
+  nextTolerance=Math.min(200,Math.max(6,Math.round(Number(value)||TOLERANCE)));
+  syncPracticeView();
+}
+function syncTolerance(){
+  const en=state.lang==='en', q=id=>document.getElementById(id), input=q('roundTolerance');
+  const locked=state.running||state.preparing||(typeof practicePreparing!=='undefined'&&practicePreparing);
+  q('roundToleranceTitle').textContent=en?'Advanced settings (optional)':'進階設定（可不動）';
+  q('roundToleranceLabel').textContent=en?'Singing tolerance for the next take':'下一題的唱歌容許範圍';
+  q('roundToleranceNote').textContent=en?'Default: ±20¢. Changing this setting will not change a stopped take.':'預設 ±20¢。調整只影響下一次演唱，不會改已停止題目的結果。';
+  input.value=nextTolerance;input.disabled=!!locked;input.setAttribute('aria-valuetext',`±${nextTolerance} cents`);
+  q('roundToleranceValue').textContent=`±${nextTolerance}¢`;
+  const note=q('txtNote');if(note&&t('noteText'))note.innerHTML=t('noteText');
+  const cert=q('txtChartNote');if(cert&&t('chartNote'))cert.innerHTML=t('chartNote');
+  for(const [id,key] of [['txtLegendVoiceOk','legendVoiceOk'],['txtLegendVoiceBad','legendVoiceBad'],['txtLegendThird','legendThird'],['txtLegendSeventh',state.chordType==='major7'?'legendSeventhMajor7':'legendSeventhDominant7']]){
+     const el=q(id);if(el&&t(key))el.textContent=t(key);
+  }
+}
+const TRACE_MAX=260;
+const ROUND_PASS=.70,SCORE_WARMUP=.30,MIN_SCORED=.50;
+
+/* ====================== Screen navigation ====================== */
+function stopAllTones(){
+  state.previewMode = false;
+  state.previewEpoch++;
+  const ctx = state.audioCtx;
+  if(ctx){
+    const tAudio = ctx.currentTime;
+    Object.keys(state.tones).forEach(k=>{ fadeStop(state.tones[k], ctx, tAudio); });
+  }
+  state.tones = {};
+}
+function goToScreen(id){
+  if(state.running||state.preparing) stopAll(); else stopAllTones();
+  resetRoundReview();
+  document.querySelectorAll('.screen').forEach(el=>el.style.display='none');
+  document.getElementById(id).style.display='';
+}
+
+function renderProgressionList(){
+  const wrap = document.getElementById('progList');
+  wrap.innerHTML = '';
+  PROGRESSIONS.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'prog-item';
+    el.innerHTML = `<div><div class="name">${progLabel(p)}</div></div><div>›</div>`;
+    el.onclick = ()=>selectProgression(p);
+    wrap.appendChild(el);
+  });
+}
+function selectProgression(p){
+  state.progression = p;
+  renderKeyGrid();
+  renderKeyHeader();
+  goToScreen('screenKey');
+}
+function renderKeyHeader(){
+  if(!state.progression) return;
+  document.getElementById('keyHeader').innerHTML = t('keyHeaderPrefix')+' <span style="text-transform:none;">'+progLabel(state.progression)+'</span>';
+}
+function renderKeyGrid(){
+  const wrap = document.getElementById('keyGrid');
+  wrap.innerHTML = '';
+  KEY_NAMES.forEach((name, offset)=>{
+    const fits = progressionFitsKey(state.progression, offset);
+    const btn = document.createElement('button');
+    btn.className = 'key-btn '+(fits?'available':'unavailable');
+    btn.innerHTML = name + (fits?'':'<span class="margin-note">'+t('outOfRange')+'</span>');
+    if(fits) btn.onclick = ()=>selectKey(offset);
+    else btn.disabled = true;
+    wrap.appendChild(btn);
+  });
+}
+function selectKey(offset){
+  // Going straight from key selection into practice (no separate "choose voice part" step) —
+  // default to Soprano the first time; a key change later keeps whatever part you're already
+  // singing. You can switch parts anytime from the "你要唱" row on the practice screen itself.
+  state.tonicOffset = offset;
+  if(!state.targetPart) state.targetPart = 'S';
+  state.chordIndex = 0;
+  state.playOn = { S:true, A:true, T:true, B:true }; // default accompaniment after Start
+  state.chartRange = computeFixedChartRange(state.progression, state.tonicOffset);
+  document.getElementById('btnLoop').classList.toggle('on', state.loopOn);
+  renderTargetSwitchRow();
+  renderProgressRow();
+  renderPracticeHeader();
+  goToScreen('screenPractice');
+  updateStatus('seqDefault');
+  renderVoiceToggleRow();
+  resizeCanvas();
+}
+function renderPracticeHeader(){
+  if(!state.targetPart || state.tonicOffset==null) return;
+  document.getElementById('practiceHeader').textContent = t('practiceHeader')(state.targetPart, KEY_NAMES[state.tonicOffset]);
+}
+function renderTargetSwitchRow(){
+  const wrap = document.getElementById('targetSwitchRow');
+  if(!wrap) return;
+  wrap.innerHTML = '<span style="align-self:center;font-size:12.5px;color:var(--muted);font-weight:700;margin-right:2px;">'+t('youSing')+'</span>';
+  VOICE_ORDER.forEach(part=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(part===state.targetPart?' on is-target':'');
+    btn.textContent = part;
+    btn.disabled=state.preparing||state.running&&!state.activeMeasure||!!state.review&&!state.reviewed;
+    btn.onclick = ()=>switchTarget(part);
+    wrap.appendChild(btn);
+  });
+}
+function switchTarget(part){
+  // change which part you're singing WITHOUT leaving the practice screen or resetting
+  // progress/chord position — works any time, including after the progression finished.
+  if(part===state.targetPart||state.preparing||state.running&&!state.activeMeasure||state.review&&!state.reviewed)return;
+  if(state.running)activateDueMeasure();
+  state.targetPart = part;
+  const chord=state.running&&state.activeMeasure&&getResolvedChords(state.progression,state.tonicOffset)[state.chordIndex];
+  if(chord){takeBoundary(state.audioCtx.currentTime,chord.roman,part);clearReadoutForTarget();if(state.harmonyOn)applyPracticeMix();}
+  renderTargetSwitchRow();
+  renderVoiceToggleRow();
+  renderPracticeHeader();
+  drawChart();
+  refreshConfigTableIfOpen();
+}
+function updateTableBtnLabel(){
+  const wrap = document.getElementById('configTableWrap');
+  const showing = wrap.style.display !== 'none';
+  const btn = document.getElementById('btnToggleConfigTable');
+  btn.textContent = showing ? t('hideTable') : t('showTable');
+  btn.setAttribute('aria-expanded', String(showing));
+}
+function toggleConfigTable(){
+  const wrap = document.getElementById('configTableWrap');
+  const showing = wrap.style.display !== 'none';
+  wrap.style.display = showing ? 'none' : '';
+  updateTableBtnLabel();
+  if(!showing) renderConfigTable();
+}
+function refreshConfigTableIfOpen(){
+  const wrap = document.getElementById('configTableWrap');
+  if(wrap && wrap.style.display!=='none') renderConfigTable();
+}
+function renderConfigTable(){
+  const wrap = document.getElementById('configTableWrap');
+  if(!state.progression || state.tonicOffset==null){ wrap.innerHTML=''; return; }
+  const chords = getResolvedChords(state.progression, state.tonicOffset);
+  const isMinorKey = isMinorKeyProgression(state.progression);
+  let html = '<p class="config-target-label">'+t('tableTarget')(state.targetPart)+'</p>';
+  html += '<div class="config-scroll"><table class="config-table"><thead><tr><th></th>';
+  chords.forEach((c,i)=>{ html += '<th class="'+(i===state.chordIndex?'is-target-col':'')+' tappable-header" data-idx="'+i+'">'+c.roman+'</th>'; });
+  html += '</tr></thead><tbody>';
+  VOICE_ORDER.forEach(part=>{
+    const singing = part===state.targetPart;
+    html += '<tr'+(singing?' class="is-singing-part"':'')+'><th scope="row">'+part+(singing?' ★':'')+'</th>';
+    chords.forEach((chord,i)=>{
+      const vp = chord.voicing[part];
+      const cls = i===state.chordIndex?'is-target-col':'';
+      if(!vp){ html += '<td class="'+cls+'">—</td>'; return; }
+      const name = noteNameForApproxMidi(midiApproxForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct));
+      const solf = solfegeForApproxMidi(midiApproxForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct), state.tonicOffset, isMinorKey);
+      const degreeNum = CHORD_TONE_DEGREE[vp.func] || '';
+      const freq = noteFreqForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct);
+      const etOff = centsOffsetFromET(freq);
+      const etStr = (etOff>=0?'+':'')+etOff.toFixed(0)+'¢';
+      html += '<td class="'+cls+' tappable-cell" data-part="'+part+'" data-idx="'+i+'"><span class="tone-degree">'+degreeNum+'<span class="tone-et">'+etStr+'</span></span>'+solf+'<span class="note-sub">'+name+'</span></td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  html += '<div class="note">'+t('tableNote')+'</div>';
+  const scrollLeft = wrap.querySelector('.config-scroll')?.scrollLeft ?? 0;
+  wrap.innerHTML = html;
+  wrap.querySelector('.config-scroll').scrollLeft = scrollLeft;
+}
+// tap any cell in the config table to hear that exact voice's note — lets the singer
+// check what they're about to sing before pressing Start at all.
+// (attached directly, not via DOMContentLoaded: this script runs at the end of body,
+// after configTableWrap already exists in the static markup, so DOMContentLoaded may
+// already have fired by now and would never trigger this listener.)
+// Uses pointerdown rather than click — some embedded mobile webviews
+// don't reliably fire 'click' on custom elements, but pointerdown fires on the
+// very first touch/mouse contact and is broadly supported, so the flash is instant either way.
+(function(){
+  const containers = [document.getElementById('configTableWrap'), document.getElementById('progressRow')].filter(Boolean);
+  if(!containers.length) return;
+  let held = null, holdEpoch=0; // { tones:[{tone,...}], flashEl, ctx }
+
+  function releaseHeld(){
+    holdEpoch++;
+    if((held||state.previewHold)&&state.audioCtx){state.previewReleaseAt=state.audioCtx.currentTime+.16;}
+    state.previewHold=false;
+    if(!held) return;
+    const { tones, flashEl, ctx } = held;
+    const tNow = ctx.currentTime + 0.01;
+    tones.forEach(tone => fadeStop(tone, ctx, tNow));
+    if(flashEl) flashEl.classList.remove('cell-flash');
+    held = null;
+  }
+
+  function findTarget(e){
+    const headerCell = e.target.closest('.tappable-header');
+    const cell = e.target.closest('.tappable-cell');
+    const pill = e.target.closest('.chord-pill');
+    return headerCell || cell || pill;
+  }
+
+  containers.forEach(wrap=>{
+    wrap.addEventListener('pointerdown', async (e)=>{
+      const target = findTarget(e);
+      if(!target||!state.progression||state.preparing||state.audioRelease||state.review&&!state.reviewed)return;
+      e.preventDefault();
+      releaseHeld(); // in case a previous press wasn't released cleanly (e.g. a stray pointerup was missed)
+      const token=holdEpoch;state.previewHold=true;
+      target.classList.add('cell-flash');
+      const chords = getResolvedChords(state.progression, state.tonicOffset);
+      const ctx = await ensureAudioCtx();
+      if(token!==holdEpoch){target.classList.remove('cell-flash');return;}
+      const tNow = ctx.currentTime + 0.02;
+      const tones = [];
+
+      const idx = parseInt(target.dataset.idx, 10);
+      const chord = chords[idx];
+      const isSingleCell = target.classList.contains('tappable-cell');
+
+      if(isSingleCell){
+        const part = target.dataset.part;
+        const vp = chord.voicing[part];
+        if(!vp){ target.classList.remove('cell-flash'); return; }
+        const freq = noteFreqForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct);
+        const tone = makeTone(ctx, freq);
+        const peak = part===state.targetPart?0.26:0.18;
+        tone.gain.gain.setValueAtTime(0, tNow);
+        tone.gain.gain.linearRampToValueAtTime(peak, tNow+0.03);
+        tones.push(tone);
+      } else {
+        // whole-chord targets: config-table roman-numeral header, or a progress-row chord pill
+        VOICE_ORDER.forEach(part=>{
+          const vp = chord.voicing[part];
+          if(!vp) return;
+          const freq = noteFreqForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct);
+          const tone = makeTone(ctx, freq);
+          const peak = part===state.targetPart?0.26:0.18;
+          tone.gain.gain.setValueAtTime(0, tNow);
+          tone.gain.gain.linearRampToValueAtTime(peak, tNow+0.03);
+          tones.push(tone);
+        });
+      }
+      if(!tones.length) return;
+      // held indefinitely at peak — no scheduled release here; releaseHeld() fades it out
+      // on pointerup/cancel/leave, so how long it sounds is entirely up to how long you hold.
+      held = { tones, flashEl: target, ctx };
+    });
+  });
+
+  // Listen globally, not just on the container, so releasing after dragging off the
+  // element (or off the screen entirely) still stops the sound and clears the flash.
+  state.releasePreview=releaseHeld;
+  ['pointerup','pointercancel','pointerleave'].forEach(evt=>{
+    window.addEventListener(evt, releaseHeld);
+  });
+})();
+function shouldPlayPart(part){
+  return state.running&&state.harmonyOn?part!==state.targetPart:!!state.playOn[part];
+}
+function toggleHarmony(){
+  state.harmonyOn=!state.harmonyOn;
+  if(state.running)applyPracticeMix();else renderVoiceToggleRow();
+}
+function renderVoiceToggleRow(){
+  const wrap = document.getElementById('voiceToggleRow');
+  if(!wrap) return;
+  const auto=state.running&&state.harmonyOn, en=state.lang==='en';
+  const control=document.getElementById('btnHarmony'),hint=document.getElementById('harmonyHint');
+  control.setAttribute('aria-pressed',String(state.harmonyOn));control.classList.toggle('on',state.harmonyOn);
+  control.textContent=en?'Play other voices while singing':'唱時播放其他聲部';
+  hint.textContent=state.harmonyOn?(en?'On: the other three parts follow the chords. Your part is not part of the accompaniment.':'開啟：伴奏跟著和弦播其餘三部，不伴唱你選的聲部。'):(en?'Off: use your individual voice settings.':'關閉：照下方個別聲部設定播放。');
+  const isOn=part=>(state.running||state.previewMode)&&shouldPlayPart(part);
+  wrap.innerHTML = '';
+  VOICE_ORDER.forEach(part=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost btn-sm voice-toggle'+(isOn(part)?' on':'')+(part===state.targetPart?' is-target':'');
+    btn.setAttribute('aria-pressed', String(isOn(part)));btn.disabled=auto;
+    btn.textContent = (isOn(part)?'🔊 ':'🔇 ')+part+(part===state.targetPart?t('you'):'');
+    btn.onclick = ()=>togglePartPlay(part);
+    wrap.appendChild(btn);
+  });
+  const chordBtn = document.getElementById('btnPlayChord');
+  if(chordBtn){
+    const allOn = VOICE_ORDER.every(isOn);
+    chordBtn.setAttribute('aria-pressed', String(allOn));chordBtn.disabled=auto;
+    chordBtn.classList.toggle('on', allOn);
+    chordBtn.textContent = (allOn?'🔊 ':'🔉 ')+t('fullChord');
+  }
+}
+function playPartTone(part, ctx){
+  const freqs = currentChordFreqs();
+  const f = freqs[part];
+  if(!f||state.tones[part]||(state.running&&!state.activeMeasure))return;
+  const tNow = ctx.currentTime+0.02;
+  const tone = makeTone(ctx, f);
+  tone.gain.gain.setValueAtTime(0, tNow);
+  tone.gain.gain.linearRampToValueAtTime(part===state.targetPart?0.22:0.16, tNow+0.15);
+  if(state.running&&state.activeMeasure)endMeasureTone(tone,part,state.activeMeasure,tNow);
+  state.tones[part] = tone;
+}
+function stopPartTone(part, ctx){
+  if(!state.tones[part]) return;
+  fadeStop(state.tones[part], ctx, ctx.currentTime+0.02);
+  delete state.tones[part];
+}
+async function syncSelectedTones(){
+  renderVoiceToggleRow();
+  const epoch = state.previewEpoch;
+  const ctx = await ensureAudioCtx();
+  if(epoch!==state.previewEpoch) return;
+  if(state.running){applyPracticeMix();return;}
+  VOICE_ORDER.forEach(p=>{
+    if(state.playOn[p]) playPartTone(p, ctx); else stopPartTone(p, ctx);
+  });
+}
+function togglePartPlay(part){
+  if(state.preparing||state.running&&state.harmonyOn||state.audioRelease||state.review&&!state.reviewed)return;
+  if(!state.running && !state.previewMode){
+    // Before Start, the first voice button is a solo preview, not an auto-play chord.
+    state.previewMode = true;
+    VOICE_ORDER.forEach(p=>{ state.playOn[p] = false; });
+  }
+  state.playOn[part] = !state.playOn[part];
+  return syncSelectedTones();
+}
+function toggleWholeChord(){
+  if(state.preparing||state.running&&state.harmonyOn||state.audioRelease||state.review&&!state.reviewed)return;
+  const turnOn = !(state.running || state.previewMode) || !VOICE_ORDER.every(p=>state.playOn[p]);
+  if(!state.running) state.previewMode = true;
+  VOICE_ORDER.forEach(p=>{ state.playOn[p] = turnOn; });
+  return syncSelectedTones();
+}
+function renderProgressRow(){
+  const wrap = document.getElementById('progressRow');
+  wrap.innerHTML = '';
+  const chords = getResolvedChords(state.progression, state.tonicOffset);
+  chords.forEach((c,i)=>{
+    const pill = document.createElement('div');
+    pill.className = 'chord-pill'+(i===state.chordIndex?' current':(i<state.chordIndex?' done':''));
+    pill.textContent = c.roman;
+    pill.dataset.idx = i;
+    wrap.appendChild(pill);
+  });
+  const big = document.getElementById('currentChordBig');
+  const chord = chords[state.chordIndex];
+  big.innerHTML = chord.roman + '<span class="of">'+(state.chordIndex+1)+' / '+chords.length+'</span>';
+  refreshConfigTableIfOpen();
+}
+
+/* ====================== Audio engine ====================== */
+async function ensureAudioCtx(){
+  if(!state.audioCtx||state.audioCtx.state==='closed')state.audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(state.audioCtx.state==='suspended'||state.audioCtx.state==='interrupted') await state.audioCtx.resume();
+  return state.audioCtx;
+}
+function makeTone(ctx, freq, when=ctx.currentTime){
+  const gain = ctx.createGain(); gain.gain.value=0; connectPracticeOutput(ctx,gain);
+  const osc = ctx.createOscillator(); osc.type='sine'; osc.frequency.value=freq;
+  osc.connect(gain);osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect();}catch{}},{once:true});osc.start(when);
+  return {oscs:[osc],gain};
+}
+function stopTone(tone, when){ if(!tone) return; tone.oscs.forEach(o=>{ try{o.stop(when);}catch(e){} }); }
+function fadeStop(tone, ctx, when){
+  if(!tone) return;
+  try{
+    tone.gain.gain.cancelScheduledValues(when);
+    tone.gain.gain.setValueAtTime(tone.gain.gain.value, when);
+    tone.gain.gain.linearRampToValueAtTime(0, when+0.1);
+    stopTone(tone, when+0.14);
+  }catch(e){}
+}
+
+/* ====================== Chord/voicing helpers for current progression+key ====================== */
+function currentChordFreqs(chordIndex=state.chordIndex){
+  if(!state.progression) return {};
+  const chords = getResolvedChords(state.progression, state.tonicOffset);
+  const idx = Math.max(0, Math.min(chordIndex, chords.length-1));
+  const chord = chords[idx];
+  const out = {};
+  VOICE_ORDER.forEach(part=>{
+    const vp = chord.voicing[part];
+    if(vp) out[part] = noteFreqForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct);
+  });
+  return out;
+}
+
+/* ====================== Tempo ====================== */
+function onTempoChange(){
+  state.tempoBpm = parseInt(document.getElementById('tempoSlider').value,10);
+  document.getElementById('tempoVal').textContent = state.tempoBpm+' BPM';
+  if(state.running)refreshPendingMeasure();
+}
+function beatDurationMs(){ return 60000/state.tempoBpm; }
+function chordDurationMs(){ return beatDurationMs()*state.beatsPerChord; }
+
+/* ====================== Practice sequence ====================== */
+function updateStatus(key, ...args){
+  state.status = {key, args};
+  const v = t(key);
+  document.getElementById('seqStatus').textContent = (typeof v==='function') ? v(...args) : v;
+}
+function setMicStatus(key, kind){
+  state.micStatus = {key, kind};
+  document.getElementById('micText').textContent = t(key);
+  document.getElementById('micDot').className = 'dot'+(kind?(' '+kind):'');
+}
+function setToggleLabel(id, on, offKey, onKey){
+  const el = document.getElementById(id);
+  el.textContent = (on?'■ ':'🎤 ')+t(on?onKey:offKey);
+  el.classList.toggle('on', on);
+}
+
+async function ensureMicStream(stillCurrent=()=>true){
+  if(state.micStream && state.micStream.getAudioTracks().some(tr=>tr.readyState==='live')) return state.micStream;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    // this is the case that produces NO permission prompt at all — usually means the page
+    // isn't loaded over https (mobile browsers refuse to even offer mic access over file:// or http://)
+    setMicStatus(location.protocol==='file:' ? 'micFileProto' : 'micUnsupported', 'err');
+    state.micStream = null;
+    return null;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}});
+    if(!stillCurrent()){ stream.getTracks().forEach(tr=>tr.stop()); return null; }
+    state.micStream = stream;
+    return stream;
+  }catch(err){
+    if(!stillCurrent()) return null;
+    let msg = 'micNoPermission';
+    if(err && err.name==='NotAllowedError') msg = 'micDenied';
+    else if(err && err.name==='NotFoundError') msg = 'micNotFound';
+    setMicStatus(msg, 'err');
+    state.micStream = null;
+    return null;
+  }
+}
+
+// Opt-in, local-only diagnostics. Mic is left, app output is right.
+const CAPTURE_MAX_SECONDS=300,CAPTURE_MAX_ROWS=12000;
+function syncCaptureUI(){
+  const e=id=>document.getElementById(id),en=state.lang==='en',r=state.takeCapture;
+  e('keepTakeAudio').disabled=state.running||state.preparing;
+  e('keepTakeAudioLabel').textContent=en?'Keep this take for download (optional)':'保留這次錄音供下載（選勾）';
+  e('keepTakeAudioHint').textContent=en?'Microphone on the left, app clicks and chords on the right (up to 5 minutes). Stored only on this page; cleared on the next take or when you leave. Nothing is uploaded.':'左聲道是麥克風、右聲道是 App 的 click 和和弦（最多 5 分鐘）。只留在這一頁，下次開始練習或離頁即清除，不會上傳。';
+  e('takeDownloadPanel').hidden=!r?.done;
+  e('downloadTakeAudio').disabled=!r?.audio;
+  e('downloadTakeAudio').textContent=en?'Download this recording':'下載本次錄音';
+  e('downloadTakeTiming').textContent=en?'Download timing and pitch data (JSON)':'下載拍點與音高偵測紀錄（JSON）';
+  e('takeCaptureStatus').textContent=!r?.done?'':r.error?(en?'Audio recording is unavailable. Timing data is still available.':'這次無法存錄音，仍可下載拍點紀錄。'):r.limited?(en?'The recording reached its 5-minute limit.':'錄音已達 5 分鐘上限。'):!r.audio?(en?'Finishing the recording…':'正在整理錄音……'):(!r.micSeen?(en?'No microphone was captured; app audio is still available.':'沒有收錄到麥克風；仍有 App 的聲音。'):'');
+}
+function captureClock(ctx){
+  const w=performance.now();let output=null;
+  try{const p=ctx.getOutputTimestamp?.();if(Number.isFinite(p?.contextTime)&&Number.isFinite(p?.performanceTime))output=p;}catch{}
+  return {audioTime:ctx.currentTime,performanceMs:w,output};
+}
+function connectPracticeOutput(ctx,node){
+  node.connect(ctx.destination);
+  const rec=state.takeCapture;if(rec?.ctx===ctx&&rec.app&&rec.recording)node.connect(rec.app);
+}
+function prepareTakeCapture(ctx){
+  if(!document.getElementById('keepTakeAudio').checked)return;
+  const r={ctx,started:captureClock(ctx),sampleRate:ctx.sampleRate,baseLatency:ctx.baseLatency??null,outputLatency:ctx.outputLatency??null,
+    events:[],pitch:[],chunks:[],done:false,recording:false,stopClock:null,error:false,micSeen:!!state.micSource};
+  state.takeCapture=r;
+  try{
+    if(typeof MediaRecorder==='undefined')throw Error('recording unavailable');
+    const sink=ctx.createMediaStreamDestination(),stereo=ctx.createChannelMerger(2);
+    const mic=ctx.createGain(),app=ctx.createGain();
+    for(const n of [mic,app]){n.channelCount=1;n.channelCountMode='explicit';}
+    mic.connect(stereo,0,0);app.connect(stereo,0,1);stereo.connect(sink);
+    if(state.micSource)state.micSource.connect(mic);
+    const mime=['audio/webm;codecs=opus','audio/mp4'].find(v=>MediaRecorder.isTypeSupported(v));
+    const recorder=new MediaRecorder(sink.stream,mime?{mimeType:mime}:undefined);
+    Object.assign(r,{sink,stereo,mic,app,recorder});
+    recorder.addEventListener('dataavailable',e=>{if(!r.discarded&&e.data.size)r.chunks.push(e.data);});
+    recorder.addEventListener('stop',()=>{
+      if(!r.discarded){
+        const type=recorder.mimeType||r.chunks[0]?.type||'application/octet-stream';
+        if(r.chunks.length)r.audio=new Blob(r.chunks,{type});else r.error=true;
+        r.chunks=[];if(state.takeCapture===r)syncCaptureUI();
+      }
+      cleanCaptureNodes(r);
+    });
+    recorder.addEventListener('error',()=>{r.error=true;stopCaptureAudio(r);if(state.takeCapture===r)syncCaptureUI();});
+    recorder.start(1000);r.recordStarted=captureClock(ctx);r.recording=true;
+    r.limit=setTimeout(()=>{if(!r.discarded){r.limited=true;stopCaptureAudio(r);syncCaptureUI();}},CAPTURE_MAX_SECONDS*1000);
+  }catch{r.error=true;cleanCaptureNodes(r);}
+}
+function cleanCaptureNodes(r){
+  for(const n of [r.mic,r.app,r.stereo]){try{n?.disconnect();}catch{}}
+  for(const tr of r.sink?.stream.getTracks()||[]){try{tr.stop();}catch{}}
+}
+function stopCaptureAudio(r){
+  if(!r)return;
+  r.recording=false;clearTimeout(r.limit);
+  if(r.recorder&&r.recorder.state!=='inactive'){
+    try{r.recordStopped=captureClock(r.ctx);r.recorder.stop();return;}catch{}
+  }
+  if(!r.recordStopped)cleanCaptureNodes(r);
+}
+function finishTakeCapture(){
+  const r=state.takeCapture;if(!r||r.done)return;
+  r.done=true;r.stopClock=captureClock(r.ctx);
+  document.getElementById('keepTakeAudio').checked=false;
+  r.finalFrames=takeFrames.slice();r.segments=takeSegments.slice();r.origin=takeOrigin;
+  stopCaptureAudio(r);
+}
+function discardTakeCapture(){
+  const r=state.takeCapture;if(!r)return;
+  r.discarded=true;state.takeCapture=null;r.audio=null;r.chunks=[];
+  stopCaptureAudio(r);
+  syncCaptureUI();
+}
+function logTiming(kind,data){
+  const r=state.takeCapture;if(!r||r.done||r.events.length>=CAPTURE_MAX_ROWS)return;
+  r.events.push({kind,...data,clock:captureClock(r.ctx)});
+}
+function logDetection(row){
+  const r=state.takeCapture;if(!r||r.done||r.pitch.length>=CAPTURE_MAX_ROWS)return;
+  r.pitch.push(row);
+  if(state.micSource)r.micSeen=true;
+}
+function downloadCapture(kind){
+  const r=state.takeCapture;if(!r?.done)return;
+  let blob,file;
+  if(kind==='audio'){
+    if(!r.audio)return;blob=r.audio;
+    const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':blob.type.includes('wav')?'wav':'webm';
+    file='chord-progression-v1.3.2-take.'+ext;
+  }else{
+    const report={version:'v1.3.2',sampleRate:r.sampleRate,baseLatency:r.baseLatency,outputLatency:r.outputLatency,
+      timeUnits:'seconds on the shared AudioContext clock unless a field says Ms',
+      channels:{left:'microphone (when available)',right:'app clicks/chords before the speaker'},
+      captureStart:r.started,recordStart:r.recordStarted??null,recordStop:r.recordStopped??null,stop:r.stopClock,
+      audioAvailable:!!r.audio,micCaptured:r.micSeen,recordingLimited:r.limited===true,pitchRowsLimited:r.pitch.length>=CAPTURE_MAX_ROWS,
+      startOfFirstChord:r.origin,events:r.events,detector:r.pitch,scoreFrames:r.finalFrames,scoreSegments:r.segments};
+    blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});file='chord-progression-v1.3.2-timing.json';
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+const AUDIO_CLOCK_POLL_MS=45;
+const sleepClockTick=()=>new Promise(resolve=>setTimeout(resolve,AUDIO_CLOCK_POLL_MS));
+function clockNearlyRealTime(ctx, a0, w0, a1, w1){
+  const wall=w1-w0, audio=(a1-a0)*1000;
+  return ctx.state==='running' && audio>0 && wall>0 && wall<180 &&
+    Math.abs(audio-wall)<=Math.max(15,wall*0.23);
+}
+function outputClockPosition(ctx){
+  try{
+    const ts=ctx.getOutputTimestamp?.();
+    if(Number.isFinite(ts?.contextTime)&&ts.contextTime>0&&Number.isFinite(ts?.performanceTime)&&ts.performanceTime>0)return ts.contextTime;
+  }catch{}
+  return null;
+}
+function practiceOutputLatency(ctx){
+  return [ctx.baseLatency,ctx.outputLatency].reduce((sum,n)=>sum+(Number.isFinite(n)&&n>0?n:0),0);
+}
+async function waitForStableCountClock(ctx,stillCurrent,hasMic){
+  let now=performance.now(),previousWall=now,previousAudio=ctx.currentTime;
+  let stableMs=0,stableTicks=0,outputSteps=0,lastOutput=outputClockPosition(ctx),lastOutputMove=now;
+  const deviceMs=Math.min(650,practiceOutputLatency(ctx)*1000),giveUp=now+8000;
+  while(stillCurrent()&&now<giveUp){
+    await sleepClockTick();
+    if(!stillCurrent())return false;
+    now=performance.now();const audio=ctx.currentTime,output=outputClockPosition(ctx);
+    const moved=output!==null&&lastOutput!==null&&output>lastOutput+.0001;
+    if(output!==null&&(moved||lastOutput===null)){lastOutput=output;lastOutputMove=now;}
+    if(clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now)&&(lastOutput===null||now-lastOutputMove<Math.max(180,deviceMs+100))){
+      stableMs+=now-previousWall;stableTicks++;if(moved)outputSteps++;
+    }else{stableMs=0;stableTicks=0;outputSteps=0;}
+    previousWall=now;previousAudio=audio;
+    // Where the browser reports progress at the output, wait only long enough
+    // to see successive advances. With no usable clock, give the render clock
+    // a longer check instead. No tone is played while checking readiness.
+    if(lastOutput!==null){
+      if(outputSteps>=3&&stableTicks>=4&&stableMs>=Math.max(hasMic?190:150,deviceMs+80)&&now-lastOutputMove<=Math.max(90,deviceMs+45))return true;
+    }else if(stableTicks>=7&&stableMs>=Math.max(hasMic?360:300,deviceMs+140))return true;
+  }
+  return false;
+}
+function practiceAudioForGesture(){
+  // Keep a healthy playback route between takes. Closing it and creating a
+  // replacement in the same gesture can race on the shared device output.
+  if(state.audioCtx&&state.audioCtx.state!=='closed')return state.audioCtx;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  state.audioCtx=ctx;return ctx;
+}
+function retirePracticeAudio(ctx,retry=false){
+  if(!ctx||state.audioCtx!==ctx)return;
+  state.audioCtx=null;
+  if(ctx.state==='closed'){if(retry)updateStatus('seqAudioRetry');return;}
+  let pending;
+  try{pending=Promise.resolve(ctx.close());}catch{pending=Promise.reject(new Error('Audio close failed'));}
+  state.audioRelease=pending;
+  syncPracticeView();if(retry)updateStatus('seqAudioReleasing');
+  const timer=setTimeout(()=>{if(state.audioRelease===pending)updateStatus('seqAudioReload');},3200);
+  pending.then(()=>{
+    clearTimeout(timer);
+    if(state.audioRelease!==pending)return;
+    state.audioRelease=null;syncPracticeView();if(retry)updateStatus('seqAudioRetry');
+  },()=>{
+    clearTimeout(timer);
+    if(state.audioRelease===pending)updateStatus('seqAudioReload');
+  });
+}
+async function resumePracticeAudio(ctx){
+  if(ctx.state==='running') return;
+  let timer;
+  try{
+    // Issue resume before the first await when Start creates the context. Safari may need the gesture.
+    const resume=ctx.resume();
+    await Promise.race([resume,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio resume timed out')),3500);})]);
+  }catch(e){throw e;}
+  finally{clearTimeout(timer);}
+}
+async function startPractice(){
+  if(!state.targetPart||state.preparing||state.running||state.audioRelease)return;
+  resetRoundReview();
+  stopAll();
+  roundTolerance=nextTolerance;
+  const epoch=state.practiceEpoch;
+  const stillCurrent=()=>state.practiceEpoch===epoch;
+  state.preparing=true;syncTolerance();syncCaptureUI();renderTargetSwitchRow();
+  updateStatus('seqAudioWarmup');
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('btnStop').disabled=false;
+  document.getElementById('btnMicToggle').disabled=true;
+  let ctx;
+  try{
+    ctx=practiceAudioForGesture();
+    await resumePracticeAudio(ctx);
+    if(!stillCurrent()) return;
+    const captureStream=await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
+    await resumePracticeAudio(ctx);
+    if(!stillCurrent()) return;
+    // Connect the mic graph before measuring output-clock stability, not after the beats are queued.
+    if(captureStream) await startListening(captureStream,stillCurrent,ctx);
+    if(!stillCurrent()) return;
+    prepareTakeCapture(ctx);
+    if(!await waitForStableCountClock(ctx,stillCurrent,!!captureStream)){
+      if(stillCurrent()){stopAll();retirePracticeAudio(ctx,true);}
+      return;
+    }
+    state.chartHistory=[]; state.latestPoint={voiced:false}; state.inTuneStreak=0; state.chordIndex=0;
+    state.preparing=false; state.running=true;
+    renderVoiceToggleRow(); renderProgressRow();
+    if(state.listening) document.getElementById('btnMicToggle').disabled=false;
+    playCountIn();
+    state.chartRafId=requestAnimationFrame(chartTickLoop);
+  }catch(e){
+    if(stillCurrent()){stopAll();if(ctx)retirePracticeAudio(ctx,true);else updateStatus('seqAudioRetry');}
+  }
+}
+
+function scheduleClick(ctx, when, accent, firstCount=false){
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type='sine'; osc.frequency.value = accent?1500:1100;
+  osc.connect(gain); connectPracticeOutput(ctx,gain);
+  gain.gain.setValueAtTime(0, when);
+  const tail=.050;
+  gain.gain.linearRampToValueAtTime(accent&&!firstCount ? .4:.28,when+.004);
+  gain.gain.linearRampToValueAtTime(0,when+tail);
+  osc.addEventListener('ended',()=>{try{osc.disconnect();gain.disconnect();}catch{}},{once:true});
+  osc.start(when);osc.stop(when+tail+.010);
+  return osc;
+}
+function schedulePracticeClick(ctx, when, accent, id=null, firstCount=false){
+  const osc=scheduleClick(ctx,when,accent,firstCount);
+  state.practiceClicks.add(osc);
+  osc.addEventListener('ended',()=>state.practiceClicks.delete(osc),{once:true});
+  logTiming('click',{at:when,accent,measure:id,firstCount});
+  return osc;
+}
+async function toggleMetronome(){
+  state.metronomeOn = !state.metronomeOn;
+  document.getElementById('btnMetronome').classList.toggle('on', state.metronomeOn);
+  if(state.running){refreshPendingMeasure();return;}
+  if(state.metronomeOn&&!state.audioRelease){
+    // immediate confirmation click so tapping the button itself gives audible feedback
+    const ctx = await ensureAudioCtx();
+    scheduleClick(ctx, ctx.currentTime+0.02, true);
+  }
+}
+function atAudioTime(timerKey, when, callback){
+  const ctx = state.audioCtx;
+  function check(){
+    state[timerKey] = null;
+    if(!state.running || state.audioCtx!==ctx) return;
+    const waitMs = (when-ctx.currentTime)*1000;
+    // setTimeout runs on wall time, even if Safari pauses/reconfigures the
+    // audio engine. Recheck the audio clock before starting the chord.
+    if(waitMs>.1){state[timerKey]=setTimeout(check,Math.max(4,waitMs));return;}
+    callback();
+  }
+  const waitMs = (when-ctx.currentTime)*1000;
+  state[timerKey] = setTimeout(check, Math.max(8, waitMs));
+}
+const START_PITCH_SECONDS=.420, START_PITCH_GAP=.075;
+function scheduleStartingPitch(ctx,part,freq,at){
+  const tone=makeTone(ctx,freq,at),g=tone.gain.gain,end=at+START_PITCH_SECONDS;
+  g.setValueAtTime(0,at);
+  g.linearRampToValueAtTime(.21,at+.025);
+  g.linearRampToValueAtTime(.175,at+.300);
+  g.linearRampToValueAtTime(0,end);
+  tone.oscs[0].addEventListener('ended',()=>{if(state.practicePitchCue===tone)state.practicePitchCue=null;},{once:true});
+  state.practicePitchCue=tone;stopTone(tone,end+.008);
+  logTiming('startingPitch',{at,end,part,freq});
+}
+function clearStartingPitch(){
+  const tone=state.practicePitchCue;if(!tone)return;
+  state.practicePitchCue=null;stopTone(tone);tone.gain.disconnect();
+}
+function playCountIn(){
+  const ctx=state.audioCtx;
+  const beatSec=beatDurationMs()/1000;
+  const latency=practiceOutputLatency(ctx);
+  const lead=Math.max(.115,Math.min(.9,latency+.055));
+  const cuePart=state.targetPart,cueFreq=state.metronomeOn?currentChordFreqs(0)[cuePart]:null;
+  const earliest=ctx.currentTime+lead;
+  if(cueFreq>0)scheduleStartingPitch(ctx,cuePart,cueFreq,earliest);
+  const first=earliest+(cueFreq>0?START_PITCH_SECONDS+START_PITCH_GAP:0);
+  const downbeat=first+4*beatSec;
+  const countStatus=state.metronomeOn?'seqCountIn':'seqSilentCountIn';
+  updateStatus(countStatus);
+  if(state.metronomeOn){
+    for(let i=0;i<4;i++)schedulePracticeClick(ctx,first+i*beatSec,i===0,null,i===0);
+  }
+  logTiming('countIn',{at:first,beatSec,downbeat,lead,outLatencySec:latency});
+  state.pendingMeasure=stageMeasure(0,downbeat);
+  // A stalled context freezes the queued sources too. Retain the remaining audio-time
+  // offsets on this grid. Do not skip, replay, or catch up beats based on wall time.
+  let previousAudio=ctx.currentTime, previousWall=performance.now();
+  let stalledSince=null, lostMs=0;
+  state.countClockWatch=setInterval(()=>{
+    if(!state.running || state.audioCtx!==ctx) return;
+    const now=performance.now(), audio=ctx.currentTime;
+    const wDelta=now-previousWall, aDelta=(audio-previousAudio)*1000;
+    if(wDelta>0) lostMs=(ctx.state!=='running'||aDelta<wDelta*0.55)?lostMs+Math.max(0,wDelta-aDelta):0;
+    if(lostMs>=80&&stalledSince===null){
+      stalledSince=now; updateStatus('seqAudioWaiting');
+      clearTimeout(state.advanceTimer); state.advanceTimer=null;
+    } else if(stalledSince!==null && clockNearlyRealTime(ctx,previousAudio,previousWall,audio,now)){
+      stalledSince=null; updateStatus(countStatus);
+      atAudioTime('advanceTimer',downbeat,finishCountIn);
+    } else if(stalledSince!==null && now-stalledSince>=8000){
+    }
+    if(stalledSince===null&&state.status.key===countStatus&&audio>=first&&audio<downbeat){
+      const cue=Math.min(4,1+Math.floor((audio-first)/beatSec));
+      if(state.status.args[0]!==cue)updateStatus(countStatus,cue);
+    }
+    previousAudio=audio; previousWall=now;
+  },AUDIO_CLOCK_POLL_MS);
+  atAudioTime('advanceTimer',downbeat,finishCountIn);
+}
+function finishCountIn(){
+  activateDueMeasure();
+}
+function endMeasureTone(tone,part,measure,attack){
+  const peak=part===state.targetPart ? .22 : .16;
+  const end=measure.end;
+  if(end<=attack+.15){
+    tone.gain.gain.cancelScheduledValues(end);
+    tone.gain.gain.linearRampToValueAtTime(0,end+.10);
+  }else{
+    tone.gain.gain.setValueAtTime(peak,end);
+    tone.gain.gain.linearRampToValueAtTime(0,end+.10);
+  }
+  stopTone(tone,end+.14);
+}
+// Schedule audio one full chord ahead on the shared audio clock. The timer below
+// only advances the view/recording, and is never responsible for sounding a beat.
+function stageMeasure(idx,start){
+  const ctx=state.audioCtx, beat=beatDurationMs()/1000;
+  if(start<=ctx.currentTime+.008)return null;
+  const m={id:++state.measureSerial,idx,start,beat,end:start+state.beatsPerChord*beat,tones:{},clicks:[]};
+  const freqs=currentChordFreqs(idx);
+  for(const part of VOICE_ORDER)if(shouldPlayPart(part))scheduleMeasurePart(m,part,freqs[part]);
+  if(state.metronomeOn)for(let i=0;i<state.beatsPerChord;i++)m.clicks.push(schedulePracticeClick(ctx,start+i*beat,i===0,m.id));
+  logTiming('measureScheduled',{id:m.id,idx,at:start,end:m.end,beat,freqs,played:Object.keys(m.tones)});
+  return m;
+}
+function scheduleMeasurePart(measure,part,freq){
+  if(!(freq>0))return;
+  const at=measure.start,ctx=state.audioCtx,tone=makeTone(ctx,freq,at),g=tone.gain.gain;
+  g.setValueAtTime(0,at);g.linearRampToValueAtTime(part===state.targetPart?.22:.16,at+.15);
+  endMeasureTone(tone,part,measure,at);measure.tones[part]=tone;
+}
+function applyPracticeMix(){
+  if(!state.running||!state.audioCtx)return;
+  activateDueMeasure();if(!state.running)return;
+  const ctx=state.audioCtx,m=state.pendingMeasure;
+  if(m&&m.start>ctx.currentTime){
+    const freqs=currentChordFreqs(m.idx);let changed=false;
+    for(const part of VOICE_ORDER){
+      const tone=m.tones[part],on=shouldPlayPart(part);
+      if(tone&&!on){stopTone(tone,ctx.currentTime);tone.gain.disconnect();delete m.tones[part];changed=true;}
+      else if(!tone&&on&&freqs[part]>0){scheduleMeasurePart(m,part,freqs[part]);changed=true;}
+    }
+    if(changed)logTiming('measureMixChanged',{id:m.id,idx:m.idx,at:m.start,played:Object.keys(m.tones)});
+  }
+  if(state.activeMeasure)for(const part of VOICE_ORDER){
+    if(shouldPlayPart(part))playPartTone(part,ctx);else stopPartTone(part,ctx);
+  }
+  renderVoiceToggleRow();
+}
+function cancelPendingMeasure(){
+  const m=state.pendingMeasure;if(!m)return;
+  for(const node of m.clicks){try{node.stop();}catch{}state.practiceClicks.delete(node);}
+  for(const tone of Object.values(m.tones)){stopTone(tone,state.audioCtx?.currentTime);try{tone.gain.disconnect();}catch{}}
+  logTiming('measureCancelled',{id:m.id,idx:m.idx,at:m.start});state.pendingMeasure=null;
+}
+function nextMeasureIndex(){
+  const m=state.activeMeasure;if(!m)return 0;
+  const count=getResolvedChords(state.progression,state.tonicOffset).length;
+  return m.idx+1<count?m.idx+1:state.loopOn?0:null;
+}
+function refreshPendingMeasure(){
+  const idx=nextMeasureIndex(),start=state.activeMeasure?.end??state.pendingMeasure?.start;
+  if(!Number.isFinite(start)||start<=state.audioCtx.currentTime+.05)return;
+  cancelPendingMeasure();
+  if(idx!==null)state.pendingMeasure=stageMeasure(idx,start);
+}
+function activateDueMeasure(){
+  const ctx=state.audioCtx,m=state.pendingMeasure;
+  if(!state.running||!m||ctx.currentTime+.001<m.start)return false;
+  state.pendingMeasure=null;
+  if(state.countClockWatch!==null){clearInterval(state.countClockWatch);state.countClockWatch=null;}
+  if(state.advanceTimer!==null){clearTimeout(state.advanceTimer);state.advanceTimer=null;}
+  if(ctx.currentTime>=m.end){
+    logTiming('displayTooLate',{id:m.id,idx:m.idx,at:m.start});
+    stopForReview();return false;
+  }
+  const firstMeasure=!state.activeMeasure;
+  state.activeMeasure=m;state.chordIndex=m.idx;state.tones=m.tones;
+  if(firstMeasure)renderTargetSwitchRow();
+  const chords=getResolvedChords(state.progression,state.tonicOffset),chord=chords[m.idx];
+  takeBoundary(m.start,chord.roman,state.targetPart);
+  clearReadoutForTarget();
+  logTiming('measureActivated',{id:m.id,idx:m.idx,at:m.start,roman:chord.roman,targetPart:state.targetPart});
+  const idx=nextMeasureIndex();
+  if(idx!==null)state.pendingMeasure=stageMeasure(idx,m.end);
+  renderProgressRow();
+  updateStatus('seqChord',m.idx+1,chords.length,chord.roman,state.targetPart);
+  drawChart();
+  atAudioTime('advanceTimer',m.end,()=>{
+    if(activateDueMeasure())return;
+    if(!state.running)return;
+    if(state.pendingMeasure){atAudioTime('advanceTimer',state.pendingMeasure.start,activateDueMeasure);return;}
+    state.chordIndex=0;renderProgressRow();stopForReview();
+  });
+  return true;
+}
+
+function toggleLoop(){
+  state.loopOn = !state.loopOn;
+  document.getElementById('btnLoop').classList.toggle('on', state.loopOn);
+  if(state.running&&state.activeMeasure)refreshPendingMeasure();
+}
+function toggleMic(){
+  if(!state.running) return;
+  if(state.listening) stopListening(); else {const ep=state.practiceEpoch;startListening(null,()=>state.running&&state.practiceEpoch===ep);}
+}
+async function startListening(preparedStream,stillCurrent=()=>true,preparedAudioContext){
+  if(state.listening) return;
+  setToggleLabel('btnMicToggle', true, 'micOff','micOn');
+  try{
+    const stream = preparedStream ?? await ensureMicStream(stillCurrent);
+    if(!stillCurrent()) return;
+    if(!stream){
+      // ensureMicStream() already set a specific status message — don't overwrite it
+      setToggleLabel('btnMicToggle', false, 'micOff','micOn');
+      return;
+    }
+    const ctx = preparedAudioContext ?? await ensureAudioCtx();
+    if(!stillCurrent()) return;
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    src.connect(analyser);
+    if(state.takeCapture?.ctx===ctx&&state.takeCapture.mic)src.connect(state.takeCapture.mic);
+    state.analyser = analyser; state.micSource = src; state.listening = true;
+    setMicStatus('micListening', 'ok');
+    if(!state.preparing) document.getElementById('btnMicToggle').disabled = false;
+    state.lastProcess=0; state.missCount=0; state.lastGoodPoint=null; state.centsHistory=[]; state.jumpCandidate=null;
+    loopPitch(performance.now());
+  }catch(err){
+    if(!stillCurrent()) return;
+    setMicStatus('micInitFail', 'err');
+    setToggleLabel('btnMicToggle', false, 'micOff','micOn');
+  }
+}
+function stopListening(){
+  if(state.listening) takePoint(state.audioCtx?.currentTime,null,false);
+  state.listening=false;
+  if(state.rafId) cancelAnimationFrame(state.rafId);
+  state.rafId=null;
+  if(state.micStream){ state.micStream.getTracks().forEach(tr=>tr.stop()); }
+  if(state.micSource){try{state.micSource.disconnect();}catch{} state.micSource=null;}
+  state.micStream=null; state.analyser=null;
+  setMicStatus('micNotEnabled');
+  setToggleLabel('btnMicToggle', false, 'micOff','micOn');
+}
+function stopAll(){
+  if(state.takeCapture&&!state.takeCapture.done)discardTakeCapture();
+  state.releasePreview?.();
+  state.practiceEpoch++; state.preparing=false;
+  if(state.advanceTimer){ clearTimeout(state.advanceTimer); state.advanceTimer=null; }
+  if(state.countClockWatch!==null){clearInterval(state.countClockWatch);state.countClockWatch=null;}
+  clearStartingPitch();
+  cancelPendingMeasure();state.activeMeasure=null;
+  for(const click of state.practiceClicks){ try{ click.stop(); }catch(e){} }
+  state.practiceClicks.clear();
+  if(state.chartRafId){ cancelAnimationFrame(state.chartRafId); state.chartRafId=null; }
+  stopAllTones();
+  state.running = false;
+  stopListening();
+  if(state.targetPart) renderVoiceToggleRow();
+  updateStatus('seqDefault');
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnMicToggle').disabled = true;
+  syncPracticeView();
+}
+
+/* ====================== Pitch detection ====================== */
+function detectPitch(buf, sampleRate, minFreq, maxFreq){
+  minFreq = minFreq||55; maxFreq = maxFreq||1100;
+  const n = buf.length;
+  let mean=0; for(let i=0;i<n;i++) mean+=buf[i]; mean/=n;
+  let rms=0; for(let i=0;i<n;i++){ const v=buf[i]-mean; rms+=v*v; } rms=Math.sqrt(rms/n);
+  if(rms<0.0035) return {freq:-1, rms, clarity:0};
+  const maxLag = Math.min(n-2, Math.floor(sampleRate/minFreq));
+  const minLag = Math.max(2, Math.floor(sampleRate/maxFreq));
+  if(maxLag<=minLag) return {freq:-1, rms, clarity:0};
+  const nsdf = new Float32Array(maxLag+2);
+  for(let lag=minLag; lag<=maxLag; lag++){
+    let acf=0,m=0; const limit=n-lag;
+    for(let i=0;i<limit;i++){ const a=buf[i]-mean, b=buf[i+lag]-mean; acf+=a*b; m+=a*a+b*b; }
+    nsdf[lag] = m>0 ? (2*acf/m) : 0;
+  }
+  const peaks=[];
+  for(let lag=minLag+1; lag<maxLag; lag++){
+    if(nsdf[lag-1]<=nsdf[lag] && nsdf[lag]>=nsdf[lag+1] && nsdf[lag]>0) peaks.push(lag);
+  }
+  if(peaks.length===0) return {freq:-1, rms, clarity:0};
+  let globalMax=0; for(const p of peaks) if(nsdf[p]>globalMax) globalMax=nsdf[p];
+  if(globalMax<=0) return {freq:-1, rms, clarity:0};
+  const K=0.8;
+  let chosen = peaks.find(p=>nsdf[p]>=K*globalMax);
+  if(chosen===undefined) chosen=peaks[0];
+  const y1=nsdf[chosen-1], y2=nsdf[chosen], y3=nsdf[chosen+1];
+  let shift=0; const denom=(y1-2*y2+y3); if(denom!==0) shift=0.5*(y1-y3)/denom;
+  const refinedLag = chosen+shift;
+  const clarity = y2;
+  if(clarity<0.22) return {freq:-1, rms, clarity};
+  const freq = sampleRate/refinedLag;
+  if(freq<minFreq||freq>maxFreq) return {freq:-1, rms, clarity};
+  return {freq, rms, clarity};
+}
+function computeSearchRange(freqsObj, targetFreq){
+  const freqs = Object.values(freqsObj||{}).filter(f=>f>0);
+  if(freqs.length){
+    const lo = Math.min(...freqs), hi = Math.max(...freqs);
+    return { min: lo*0.85, max: hi*1.35 };
+  }
+  if(targetFreq) return { min: targetFreq*0.75, max: targetFreq*1.7 };
+  return { min: 55, max: 1100 };
+}
+function loopPitch(ts){
+  if(!state.listening) return;
+  state.rafId = requestAnimationFrame(loopPitch);
+  if(ts-state.lastProcess<40) return;
+  state.lastProcess = ts;
+  if(state.running)activateDueMeasure();
+  if(!state.listening)return;
+  const analyser = state.analyser;
+  if(!analyser) return;
+  const buf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  const sampleRate = state.audioCtx.sampleRate;
+
+  const freqs = currentChordFreqs();
+  const targetFreq = freqs[state.targetPart];
+  const searchRange = computeSearchRange(freqs, targetFreq);
+  const {freq, rms, clarity} = detectPitch(buf, sampleRate, searchRange.min, searchRange.max);
+
+  let point = {cents:null, voiced:false};
+  if(freq>0 && targetFreq){
+    const cents = 1200*Math.log2(freq/targetFreq);
+    if(cents>-1200 && cents<1200){ point = {cents, voiced:true, freq}; }
+  }
+
+  const when=state.audioCtx.currentTime, preview=state.previewHold||when<state.previewReleaseAt;
+  if(preview!==state.wasPreview){clearReadoutForTarget();state.wasPreview=preview;}
+  const GRACE=12, JUMP_THRESHOLD=80, JUMP_CLARITY_MIN=0.42, JUMP_CONFIRM_FRAMES=3;
+  if(point.voiced){
+    const isBigJump = state.lastGoodPoint && Math.abs(point.cents-state.lastGoodPoint.cents)>JUMP_THRESHOLD;
+    if(isBigJump){
+      const candidate = state.jumpCandidate;
+      const matches = candidate && Math.abs(point.cents-candidate.cents)<40;
+      if(clarity>=JUMP_CLARITY_MIN && matches){ candidate.streak++; candidate.cents=point.cents; candidate.freq=point.freq; }
+      else if(clarity>=JUMP_CLARITY_MIN){ state.jumpCandidate={cents:point.cents,freq:point.freq,streak:1}; }
+      else { state.jumpCandidate=null; }
+      if(state.jumpCandidate && state.jumpCandidate.streak>=JUMP_CONFIRM_FRAMES){
+        state.missCount=0; state.lastGoodPoint=point; state.jumpCandidate=null;
+      } else if(state.lastGoodPoint && state.missCount<GRACE){ state.missCount++; point=state.lastGoodPoint; }
+      else { state.missCount++; }
+    } else { state.missCount=0; state.lastGoodPoint=point; state.jumpCandidate=null; }
+  } else if(state.lastGoodPoint && state.missCount<GRACE){ state.missCount++; point=state.lastGoodPoint; }
+  else { state.missCount++; state.lastGoodPoint=null; state.jumpCandidate=null; }
+
+  const confirmed=!preview&&state.missCount===0&&point.voiced;
+  logDetection({at:when,freq:freq>0?freq:null,rms,clarity,cents:point.voiced?point.cents:null,confirmed,preview,chord:state.activeMeasure?.idx??null,part:state.targetPart});
+  if(state.activeMeasure&&when<state.activeMeasure.end)takePoint(when,point.voiced?point.cents:null,confirmed);
+  // just record the latest detected point — the chart's own timeline loop (chartTickLoop)
+  // is what actually advances the scrolling history now, independent of the mic's frame rate.
+  state.latestPoint = point;
+  updateReadout(point);
+}
+function chartTickLoop(ts){
+  if(!state.running){ state.chartRafId=null; return; }
+  state.chartRafId = requestAnimationFrame(chartTickLoop);
+  if(ts-state.lastChartTick<50) return;
+  state.lastChartTick = ts;
+  activateDueMeasure();if(!state.running)return;
+  state.chartHistory.push({refFreqs:currentChordFreqs(),point:state.activeMeasure?state.latestPoint:null,part:state.targetPart});
+  if(state.chartHistory.length>CHART_HISTORY_MAX) state.chartHistory.shift();
+  drawChart();
+}
+function updateReadout(point){
+  const hzEl=document.getElementById('curHz'), centsEl=document.getElementById('curCents'), judgeEl=document.getElementById('curJudge');
+  if(!point.voiced){ hzEl.textContent='—'; centsEl.textContent='—'; state.judgeKey='judgeSilent'; judgeEl.textContent=t('judgeSilent'); judgeEl.className=''; state.inTuneStreak=0; return; }
+  hzEl.textContent = point.freq.toFixed(1)+' Hz';
+  const diff = point.cents;
+  centsEl.textContent = (diff>=0?'+':'')+diff.toFixed(1)+' ¢';
+  if(Math.abs(diff)<=gradingTolerance()){ state.judgeKey='judgeOk'; judgeEl.textContent=t('judgeOk'); judgeEl.className='tune-ok'; state.inTuneStreak++; }
+  else if(diff>0){ state.judgeKey='judgeHigh'; judgeEl.textContent=t('judgeHigh'); judgeEl.className='tune-high'; state.inTuneStreak=0; }
+  else { state.judgeKey='judgeLow'; judgeEl.textContent=t('judgeLow'); judgeEl.className='tune-low'; state.inTuneStreak=0; }
+}
+
+/* ====================== Chart ====================== */
+const canvas=document.getElementById('chart'), chordOverview=document.getElementById('chordOverview');
+const CHART_HISTORY_MAX = TRACE_MAX;
+function resizeCanvas(){
+  const dpr = window.devicePixelRatio||1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width*dpr);
+  canvas.height = Math.round(rect.height*dpr);
+  sizeChordOverview(dpr);
+  drawChart();
+}
+function sizeChordOverview(dpr=window.devicePixelRatio||1){
+  const r=chordOverview.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(chordOverview.width!==w||chordOverview.height!==h){chordOverview.width=w;chordOverview.height=h;}
+}
+window.addEventListener('resize', resizeCanvas);
+document.getElementById('liveOverview').addEventListener('toggle',resizeCanvas);
+const A2_MIDI = 45;
+function centsFromA2ForFreq(freq){ return 1200*Math.log2(freq/midiToFreq(A2_MIDI)); }
+function centsOffsetFromET(freq){
+  // how far this JI pitch sits from the nearest standard equal-tempered (A4=440) semitone —
+  // shown on the chart so singers used to ET (piano etc.) know which way to lean.
+  const nearestMidi = Math.round(69 + 12*Math.log2(freq/440));
+  const etFreq = midiToFreq(nearestMidi);
+  return 1200*Math.log2(freq/etFreq);
+}
+function chartRangeForFreqs(freqs){
+  const vals = Object.values(freqs||{}).filter(f=>f>0).map(centsFromA2ForFreq);
+  if(!vals.length) return {lo:0, hi:1200};
+  let lo = Math.min(...vals)-150, hi = Math.max(...vals)+150;
+  if(hi-lo<400){ const mid=(hi+lo)/2; lo=mid-200; hi=mid+200; }
+  return {lo,hi};
+}
+function computeFixedChartRange(prog, tonicOffset){
+  // fixed across the WHOLE progression (not recomputed per chord) so the reference lines
+  // actually visibly move up/down as the chord changes, instead of the axis re-centering
+  // on every chord and making it look like nothing moved.
+  const vals = [];
+  getResolvedChords(prog, tonicOffset).forEach(chord=>{
+    VOICE_ORDER.forEach(part=>{
+      const vp = chord.voicing[part];
+      if(!vp) return;
+      vals.push(centsFromA2ForFreq(noteFreqForVoicing(tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct)));
+    });
+  });
+  if(!vals.length) return {lo:0, hi:1200};
+  let lo = Math.min(...vals)-120, hi = Math.max(...vals)+120;
+  if(hi-lo<400){ const mid=(hi+lo)/2; lo=mid-200; hi=mid+200; }
+  return {lo,hi};
+}
+function yFor(cents,H,range){ const pad=14; const frac=(cents-range.lo)/(range.hi-range.lo); return H-pad-frac*(H-2*pad); }
+// Draws a value that only changes at discrete steps as a proper staircase (flat segments +
+// right-angle jumps) rather than diagonal interpolation between points.
+function drawSteppedLine(ctx2d, xs, ys, color, lineWidth){
+  if(xs.length<1) return;
+  ctx2d.strokeStyle = color; ctx2d.lineWidth = lineWidth;
+  ctx2d.beginPath();
+  ctx2d.moveTo(xs[0], ys[0]);
+  for(let i=1;i<xs.length;i++){
+    if(ys[i]!==ys[i-1]) ctx2d.lineTo(xs[i], ys[i-1]);
+    ctx2d.lineTo(xs[i], ys[i]);
+  }
+  ctx2d.stroke();
+}
+function drawChordOverview(history,display){
+  const g=chordOverview.getContext('2d'), W=chordOverview.width,H=chordOverview.height,dpr=window.devicePixelRatio||1;
+  if(!W||!H)return;
+  const n=history.length, edge=W-40*dpr, end=edge-3*dpr;
+  const x=i=>end-(n-1-i)*end/CHART_HISTORY_MAX;
+  g.fillStyle='#20292D';g.fillRect(0,0,W,H);
+  const liveFreqs=state.progression&&state.tonicOffset!=null?currentChordFreqs():{};
+  const refLabels=document.getElementById('chordOverviewLabels');
+  const refText=VOICE_ORDER.filter(part=>liveFreqs[part]>0).map(part=>{
+    const f=liveFreqs[part], off=centsOffsetFromET(f);
+    return part+' '+f.toFixed(1)+' Hz (ET '+(off>=0?'+':'')+off.toFixed(0)+'¢)';
+  }).join(' · ');
+  if(refLabels.textContent!==refText)refLabels.textContent=refText;
+  const range=state.chartRange||chartRangeForFreqs(liveFreqs);
+  const y=f=>yFor(centsFromA2ForFreq(f),H,range);
+  const palette={S:'#70DACE',A:'#84DABD',T:'#91C8EE',B:'#BEA8EE'};
+  const color=part=>part===state.targetPart?'#E8A33D':palette[part];
+  g.strokeStyle='rgba(234,242,241,.07)';g.lineWidth=dpr;
+  for(let c=Math.ceil(range.lo/200)*200;c<=range.hi;c+=200){
+    const z=yFor(c,H,range);g.beginPath();g.moveTo(0,z);g.lineTo(end,z);g.stroke();
+  }
+  const tol=gradingTolerance(),labels=[];
+  // Shade the target against the actual staircase, not against a fixed
+  // absolute note when the target moves with the current chord.
+  g.fillStyle='rgba(232,163,61,.13)';
+  for(let i=0;i<Math.max(1,n);i++){
+    const row=history[i],f=row?.refFreqs[row.part]||liveFreqs[state.targetPart];if(!f)continue;
+    const x0=n?x(i):0,x1=n?(i+1<n?x(i+1):end+1):end;
+    const high=y(f*2**(tol/1200)),low=y(f*2**(-tol/1200));g.fillRect(x0,high,Math.max(1,x1-x0),low-high);
+  }
+  for(const part of VOICE_ORDER){
+    const f=liveFreqs[part];if(!(f>0))continue;
+    const z=y(f),xs=[],ys=[];
+    for(let i=0;i<n;i++){
+      const hz=history[i].refFreqs[part];if(!(hz>0))continue;
+      if(xs.length===0&&x(i)>0){xs.push(Math.max(0,x(i)-30*dpr));ys.push(y(hz));}
+      xs.push(x(i));ys.push(y(hz));
+    }
+    if(!xs.length){xs.push(0);ys.push(z);}
+    xs.push(edge);ys.push(z);
+    drawSteppedLine(g,xs,ys,color(part),(part===state.targetPart?3.4:2.2)*dpr);
+    labels.push({part,z,ty:z});
+  }
+  // Keep the labels separate even if two parts cross or share a pitch.
+  labels.sort((a,b)=>a.z-b.z);
+  for(let i=0;i<labels.length;i++)labels[i].ty=Math.max(12*dpr,labels[i].ty,i?labels[i-1].ty+15*dpr:0);
+  for(let i=labels.length-1;i>=0;i--)labels[i].ty=Math.min(H-12*dpr,labels[i].ty,i<labels.length-1?labels[i+1].ty-15*dpr:Infinity);
+  for(const {part,z,ty} of labels){
+    g.strokeStyle=color(part);g.lineWidth=dpr;g.beginPath();g.moveTo(edge,z);g.lineTo(edge+13*dpr,ty);g.lineTo(edge+17*dpr,ty);g.stroke();
+    g.font=`650 ${11*dpr}px sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillStyle=color(part);g.fillText(part,edge+22*dpr,ty);
+  }
+  g.save();g.beginPath();g.rect(0,0,end+1,H);g.clip();
+  drawSingerTrace(g,history,display,x,p=>y(p.freq),tol,dpr);
+  g.restore();
+}
+
+const LIVE_HALF_RANGE_CENTS=400;
+function liveAxisCaption(){
+  const node=document.getElementById('liveAxesLabel');
+  const title=state.lang==='en'?'Live pitch vs target · ±400¢':'即時音高：目標為 0¢，上下 ±400¢';
+  if(node.textContent!==title)node.textContent=title;
+}
+function livePitchY(delta,H){
+  const pad=14, c=Math.max(-LIVE_HALF_RANGE_CENTS,Math.min(LIVE_HALF_RANGE_CENTS,delta));
+  return H/2-c/LIVE_HALF_RANGE_CENTS*(H/2-pad);
+}
+function liveAxisTicks(g,W,H,dpr){
+  g.save();g.fillStyle='rgba(234,242,241,.63)';g.font=(11*dpr)+'px sans-serif';g.textAlign='right';g.textBaseline='middle';
+  for(const [v,text] of [[400,'+400¢'],[0,'0¢'],[-400,'−400¢']])g.fillText(text,W-7*dpr,livePitchY(v,H));
+  g.restore();
+}
+function smoothLiveTrace(history,tol){
+  return history.map((row,i)=>{
+    const p=row.point;if(!p?.voiced||!(p.freq>0))return p;
+    const f0=row.refFreqs[row.part], values=[p.cents];
+    for(let j=i-1;j>=0&&values.length<state.smooth;j--){
+      const prior=history[j];if(!prior.point?.voiced||prior.part!==row.part||prior.refFreqs[row.part]!==f0)break;
+      values.push(prior.point.cents);
+    }
+    values.sort((a,b)=>a-b);const m=Math.floor(values.length/2),sm=values.length%2?values[m]:(values[m-1]+values[m])/2;
+    const cents=(Math.abs(sm)<=tol)===(Math.abs(p.cents)<=tol)?sm:p.cents;
+    return {...p,cents,freq:p.freq*2**((cents-p.cents)/1200)};
+  });
+}
+function drawSingerTrace(g,history,display,x,y,tol,dpr){
+  g.lineWidth=2.5*dpr;
+  for(let i=1;i<history.length;i++){
+    const p=display[i],prev=display[i-1],a=history[i-1],b=history[i];
+    if(!p?.voiced||!prev?.voiced||a.part!==b.part||a.refFreqs[b.part]!==b.refFreqs[b.part])continue;
+    const y1=y(prev),y2=y(p);if(!Number.isFinite(y1)||!Number.isFinite(y2))continue;
+    g.strokeStyle=Math.abs(p.cents)<=tol?'#33D17A':'#E2685A';
+    g.beginPath();g.moveTo(x(i-1),y1);g.lineTo(x(i),y2);g.stroke();
+  }
+}
+function drawChart(){
+  liveAxisCaption();
+  const title=document.getElementById('liveOverviewLabel'),label=state.lang==='en'?'Four voice references + your sung pitch':'四部參考音＋你的唱音';
+  if(title.textContent!==label)title.textContent=label;
+  const history=state.chartHistory||[],tol=gradingTolerance(),display=smoothLiveTrace(history,tol);
+  drawChordOverview(history,display);
+  const ctx2d=canvas.getContext('2d'),W=canvas.width,H=canvas.height,dpr=window.devicePixelRatio||1;
+  if(!W||!H||!document.getElementById('liveOverview').open)return;
+  const y=c=>livePitchY(c,H),end=W-43*dpr,x=i=>end-(history.length-1-i)*end/CHART_HISTORY_MAX;
+  ctx2d.fillStyle='#20292D';ctx2d.fillRect(0,0,W,H);
+  ctx2d.strokeStyle='rgba(234,242,241,0.06)';ctx2d.lineWidth=dpr;
+  for(let c=-LIVE_HALF_RANGE_CENTS;c<=LIVE_HALF_RANGE_CENTS;c+=100){ctx2d.beginPath();ctx2d.moveTo(0,y(c));ctx2d.lineTo(end,y(c));ctx2d.stroke();}
+  ctx2d.fillStyle='rgba(232,163,61,0.15)';ctx2d.fillRect(0,y(tol),end,y(-tol)-y(tol));
+  ctx2d.strokeStyle='#E8A33D';ctx2d.lineWidth=2*dpr;ctx2d.beginPath();ctx2d.moveTo(0,y(0));ctx2d.lineTo(end,y(0));ctx2d.stroke();
+  liveAxisTicks(ctx2d,W,H,dpr);
+  drawSingerTrace(ctx2d,history,display,x,p=>y(p.cents),tol,dpr);
+}
+
+/* ====================== Language switch ====================== */
+function toggleLang(){
+  state.lang = state.lang==='zh' ? 'en' : 'zh';
+  try{ localStorage.setItem(LANG_KEY, state.lang); }catch(e){}
+  applyLang();
+}
+function applyLang(){
+  document.documentElement.lang = state.lang==='zh' ? 'zh-Hant' : 'en';
+  document.title = t('title');
+  const set = (id,text)=>{ const el=document.getElementById(id); if(el) el.textContent = text; };
+  set('txtEyebrow', t('eyebrow')); set('txtH1', t('h1')); set('txtSub', t('sub')); set('btnLang', t('langBtn'));
+  set('txtHowtoTitle', t('howtoTitle')); set('txtHowtoTip', t('howtoTip'));
+  document.getElementById('howtoList').innerHTML = t('howtoSteps').map(s=>'<li>'+s+'</li>').join('');
+  set('txtProgHeader', t('chooseProg'));
+  set('btnBackProg', t('backProg')); set('btnBackKeyFromPractice', t('backKey')); set('btnChangeProg', t('changeProg'));
+  set('txtTempo', t('tempo')); set('btnMetronome', '🔔 '+t('metronome')); set('btnLoop', '🔁 '+t('loop'));
+  set('btnStart', '▶ '+t('start')); set('btnStop', '■ '+t('stop'));
+  set('txtReadoutHz', t('readoutHz')); set('txtReadoutCents', t('readoutCents')); set('txtReadoutJudge', t('readoutJudge'));
+  document.getElementById('txtChartNote').innerHTML = t('chartNote');
+  set('txtFooter1', t('footer1')); set('txtFooter2', t('footer2')); set('txtVersionPrefix', t('versionPrefix'));
+  set('micHint', t('micHint'));
+  // dynamic pieces
+  renderProgressionList();
+  renderKeyHeader();
+  if(state.progression) renderKeyGrid();
+  if(state.targetPart){
+    renderPracticeHeader(); renderTargetSwitchRow(); renderVoiceToggleRow(); refreshConfigTableIfOpen();
+  }
+  updateTableBtnLabel();
+  setToggleLabel('btnMicToggle', state.listening, 'micOff','micOn');
+  setMicStatus(state.micStatus.key, state.micStatus.kind);
+  updateStatus(state.status.key, ...state.status.args);
+  document.getElementById('curJudge').textContent = state.judgeKey ? t(state.judgeKey) : '—';
+  syncPracticeView();
+}
+
+const postVL = (() => {
+  const get = id => document.getElementById('vl'+id);
+  const panel = get('Summary'), axis = get('Axis'), canvas = get('Plot'), scroll = get('Scroll');
+  const prev = get('Prev'), next = get('Next'), zoom = get('Zoom');
+  let take = null, frame = 0, expanded = false, drag = null;
+  const lang = () => state.lang === 'en' ? {
+    title:'Voice line', sung:'Sung pitch', ref:'Target', band:'Tolerance', prev:'← Previous', next:'Next →', zoom:'Zoom in', fit:'Fit full take', scroll:'Scroll through the take', sec:'s', intro:'Time starts at the first chord, after the count-in. Gray marks each unscored onset; dashed readings were uncertain or heard during preview. The line is relative to the current target; 0¢ means in tune. Gaps are silent, paused or unconfirmed pitch.'
+  } : {
+    title:'聲線圖', sung:'實唱音高', ref:'目標音', band:'容差', prev:'← 上一段', next:'下一段 →', zoom:'橫向放大', fit:'顯示全段', scroll:'捲動查看整段演唱', sec:' 秒', intro:'從預備拍後的第一個和弦算起。灰底是各段不計分的起唱，淡虛線是未確認或試聽時的讀值。以當下目標音為 0¢；留白是暫停、無音高或尚未確認。'
+  };
+  function labels(){
+    const l=lang();
+    get('Title').textContent=l.title;
+    get('Sung').textContent=l.sung;get('Provisional').textContent=state.lang==='en'?'Unscored reading':'未計分讀值';
+    get('Ref').textContent=l.ref+(take?' '+take.note:'');
+    get('Tol').textContent=l.band+(take?' ±'+take.tol+'¢':'');
+    prev.textContent=l.prev; next.textContent=l.next; zoom.textContent=expanded?l.fit:l.zoom;
+    zoom.setAttribute('aria-pressed',String(expanded));
+    scroll.setAttribute('aria-label',l.scroll);
+    canvas.setAttribute('aria-label',l.title);
+    get('Detail').textContent=l.intro;
+    queue();
+  }
+  function clear(){
+    take=null; expanded=false; drag=null; panel.hidden=true; scroll.scrollLeft=0;
+  }
+  function show(frames,note,tol,segments){
+    clear();
+    const voiced=frames.some(f=>f.voiced&&Number.isFinite(f.cents));
+    if(!voiced) return;
+    const total=Math.max(1,frames[frames.length-1].t);
+    let lo=-Math.max(50,tol+8), hi=Math.max(50,tol+8);
+    for(const f of frames){ if(f.voiced&&Number.isFinite(f.cents)){lo=Math.min(lo,f.cents-6);hi=Math.max(hi,f.cents+6);} }
+    // A real wrong octave stays visible. Extend the axis rather than pinning or discarding data.
+    const step=[10,20,25,50,100,200,250,500,1000].find(n=>(hi-lo)/n<=7)||1000;
+    lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
+    take={frames,note,tol,total,lo,hi,step,segments};
+    panel.hidden=false; labels();
+  }
+  function queue(){ if(take && !frame){frame=requestAnimationFrame(()=>{frame=0; paint();});} }
+  function context(cv,w,h){
+    const dpr=Math.min(3,window.devicePixelRatio||1), pw=Math.round(w*dpr), ph=Math.round(h*dpr);
+    if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    g.font='11px system-ui, sans-serif';return g;
+  }
+  function paint(){
+    if(!take||panel.hidden) return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h) return;
+    const {frames,tol,total,lo,hi,step,segments}=take;
+    const margin=20, imageH=h-43, bodyWidth=expanded?Math.min(1000000,Math.max(w,88*total+2*margin)):w;
+    get('Track').style.width=bodyWidth+'px';
+    const offset=scroll.scrollLeft, scale=(bodyWidth-2*margin)/total;
+    const x=t=>margin+t*scale-offset, y=c=>margin+imageH*(hi-c)/(hi-lo);
+    prev.disabled=offset<1;next.disabled=offset>=bodyWidth-w-1;
+    const g=context(canvas,w,h), a=context(axis,axis.clientWidth,h);
+    a.textAlign='right';a.textBaseline='middle';a.fillStyle='#a9bebd';
+    g.save();g.beginPath();g.rect(0,margin,w,imageH);g.clip();
+    g.fillStyle='rgba(51,209,122,.20)';g.fillRect(0,y(tol),w,y(-tol)-y(tol));
+    // Paint exact chord/part boundaries from the sequence clock, not equal-width assumptions.
+    for(let k=0;k<segments.length;k++){
+      const x1=x(segments[k].t),x2=x(segments[k+1]?.t??total);
+      if(x2<0||x1>w)continue;
+      if(k%2){g.fillStyle='rgba(234,242,241,.045)';g.fillRect(x1,margin,x2-x1,imageH);}
+      g.fillStyle='rgba(189,200,203,.14)';g.fillRect(x1,margin,Math.min(x2-x1,SCORE_WARMUP*scale),imageH);
+      if(k){g.beginPath();g.strokeStyle='rgba(191,208,206,.5)';g.moveTo(x1,margin);g.lineTo(x1,margin+imageH);g.stroke();}
+    }
+    for(let c=lo;c<=hi;c+=step){
+      g.beginPath();g.strokeStyle=c===0?'#E8A33D':'rgba(234,242,241,.15)';g.lineWidth=c===0?1.25:1;g.moveTo(0,y(c));g.lineTo(w,y(c));g.stroke();
+      a.fillStyle=c===0?'#E8A33D':'#b8ccca';a.fillText((c>0?'+':'')+c+'¢',axis.clientWidth-5,y(c));
+    }
+    const gap=.14;
+    const left=(-margin+offset)/scale-gap,right=(w-margin+offset)/scale+gap;
+    let i=0,j=frames.length;
+    while(i<j){const m=(i+j)>>1;if(frames[m].t<left)i=m+1;else j=m;}
+    for(const confirmed of [false,true]){
+      let prior=null;
+      g.lineWidth=1.3;g.lineCap='round';g.lineJoin='round';g.strokeStyle=confirmed?'#fff':'#adbdc0';g.setLineDash(confirmed?[]:[3,3]);
+      g.beginPath();
+      for(let k=i;k<frames.length&&frames[k].t<=right;k++){
+        const f=frames[k];
+        if(!f.voiced||!Number.isFinite(f.cents)||f.confirmed!==confirmed){prior=null;continue;}
+        const px=x(f.t),py=y(f.cents);
+        if(!prior||f.segment!==prior.segment||f.t-prior.t>gap){g.moveTo(px-.45,py);g.lineTo(px+.45,py);}else{g.lineTo(px,py);}
+        prior=f;
+      }
+      g.stroke();
+    }
+    g.restore();
+    const ideal=55/scale, p=10**Math.floor(Math.log10(ideal));
+    const dt=([1,2,5,10].find(n=>n*p>=ideal)||10)*p;
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#bfd0ce';
+    for(let k=0;k<segments.length;k++){
+      const left=Math.max(0,x(segments[k].t)), right=Math.min(w,x(segments[k+1]?.t??total));
+      if(right-left<18)continue;
+      const {roman,part}=segments[k], label=roman+' · '+part;
+      g.fillText(g.measureText(label).width+6<=right-left?label:roman,(left+right)/2,9);
+    }
+    const suffix=lang().sec;
+    for(let k=Math.max(0,Math.ceil((offset-margin)/scale/dt));k*dt<=total&&x(k*dt)<w;k++){
+      const xx=x(k*dt);if(xx<10||xx>w-13)continue;
+      g.fillText(String(Math.round(k*dt*100)/100)+suffix,xx,h-10);
+    }
+  }
+  function page(dir){scroll.scrollLeft+=dir*Math.max(1,canvas.clientWidth-36);queue();}
+  prev.addEventListener('click',()=>page(-1));next.addEventListener('click',()=>page(1));
+  zoom.addEventListener('click',()=>{expanded=!expanded;scroll.scrollLeft=0;labels();});
+  scroll.addEventListener('scroll',queue,{passive:true});
+  canvas.addEventListener('pointerdown',e=>{if(!expanded||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,offset:scroll.scrollLeft};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){scroll.scrollLeft=drag.offset+drag.x-e.clientX;queue();}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>canvas.addEventListener(n,()=>{drag=null;}));
+  window.addEventListener('resize',queue);
+  if(typeof ResizeObserver==='function') new ResizeObserver(queue).observe(get('ChartBody'));
+  return {clear,show,labels};
+})();
+
+
+let takeOrigin=null,takeSegments=[],takeFrames=[];
+function clearReadoutForTarget(){state.lastGoodPoint=null;state.jumpCandidate=null;state.missCount=0;state.centsHistory=[];state.latestPoint={voiced:false};}
+function takeBoundary(now,roman,part){
+  if(!Number.isFinite(now))return;
+  if(takeOrigin===null)takeOrigin=now;
+  const t=Math.max(0,now-takeOrigin), last=takeSegments.at(-1);
+  if(last&&t<=last.t){last.roman=roman;last.part=part;return;}
+  takeSegments.push({t,roman,part});
+}
+function takePoint(now,cents,confirmed){
+  if(takeOrigin===null||!Number.isFinite(now))return;
+  const t=now-takeOrigin,segment=takeSegments.length-1;
+  if(t<takeSegments[segment]?.t)return;
+  takeFrames.push({t,segment,cents,voiced:cents!==null,confirmed});
+}
+function scoreTake(frames,tol=roundTolerance){
+  const onset=frames.find(f=>f.confirmed);
+  if(!onset){ return {enough:false,pass:false,ratio:0,scored:0,tol}; }
+  const firstSung=new Map();
+  let scored=0, good=0;
+  for(let i=0;i+1<frames.length;i++){
+    const f=frames[i], end=Math.min(frames[i+1].t,f.t+.06);
+    if(!f.confirmed){continue;}
+    if(!firstSung.has(f.segment))firstSung.set(f.segment,f.t);
+    if(frames[i+1].segment!==f.segment) continue;
+    const scoreFrom=firstSung.get(f.segment)+SCORE_WARMUP;
+    const duration=Math.max(0,end-Math.max(f.t,scoreFrom));
+    scored+=duration;if(Math.abs(f.cents)<=tol){good+=duration;}
+  }
+  const ratio=scored?good/scored:0, enough=scored>=MIN_SCORED;
+  return {enough,pass:enough&&ratio>=ROUND_PASS,ratio,scored,tol};
+}
+function displayPercent(r){
+  const rounded=Math.round(r.ratio*100);
+  if(r.ratio<ROUND_PASS&&rounded>=Math.round(ROUND_PASS*100)){
+    return (Math.floor(r.ratio*1000)/10).toFixed(1);
+  }
+  return String(rounded);
+}
+
+function stopForReview(){
+  if(!state.running&&!state.preparing)return;
+  takePoint(state.audioCtx?.currentTime,null,false);
+  finishTakeCapture();
+  const frames=takeFrames.slice(), end=frames.at(-1)?.t??0, segments=takeSegments.filter(seg=>seg.t<=end);
+  state.review=scoreTake(frames);state.reviewed=false;
+  stopAll();
+  postVL.show(frames,'',state.review.tol,segments);
+  syncPracticeView();
+  document.getElementById('reviewBadge').scrollIntoView({block:'nearest'});
+}
+function confirmReview(){
+  if(!state.review?.enough||state.reviewed)return;
+  state.reviewed=true; syncPracticeView();
+  document.getElementById('reviewFinal').scrollIntoView({block:'nearest'});
+}
+function readyToRepeat(){
+  if(!state.review||state.reviewed||state.audioRelease||state.preparing||state.running)return;
+  // Stop already released the mic and all scheduled playback. Re-arm the
+  // same exercise without calling Start or discarding its optional export.
+  resetRoundReview(false);
+  state.chordIndex=0; state.chartHistory=[]; state.latestPoint={voiced:false}; state.inTuneStreak=0;
+  renderProgressRow();renderVoiceToggleRow();drawChart();
+  updateStatus('seqReadyRepeat');
+  const start=document.getElementById('btnStart');start.focus({preventScroll:true});start.scrollIntoView({block:'nearest'});
+}
+function resetRoundReview(discard=true){
+  if(discard)discardTakeCapture();
+  state.review=null;state.reviewed=false;takeOrigin=null;takeSegments=[];takeFrames=[];
+  postVL.clear();syncPracticeView();
+}
+function syncPracticeView(){
+  syncTolerance();
+  const q=id=>document.getElementById(id), r=state.review, reviewed=state.reviewed;
+  q('txtLineToggle').textContent=t('liveLine'); q('txtSmooth').textContent=t('smooth');q('txtSmoothHelp').textContent=t('smoothHelp');
+  const smooth=q('smoothLevel'); smooth.options[0].textContent=t('smooth5');smooth.options[1].textContent=t('smooth10');smooth.value=state.smooth;
+  q('pitchLive').hidden=!q('chkLine').checked||!!r;
+  q('reviewBadge').hidden=!r;
+  q('reviewBadge').dataset.kind=!r?.enough?'short':r.pass?'pass':'retry';
+  q('reviewBadge').textContent=!r?'':!r.enough?t('reviewShort'):t(r.pass?'reviewPass':'reviewFail')(displayPercent(r));
+  q('reviewActions').hidden=!r||reviewed; q('reviewHint').textContent=t(r?.enough?'reviewHint':'reviewShortHint');
+  q('btnReviewDone').disabled=!r?.enough; q('btnReviewDone').textContent=t('reviewDone'); q('btnReviewRetry').textContent=t('reviewRetry');
+  q('btnStart').disabled=!!state.audioRelease||state.preparing||state.running||!!r&&!reviewed;
+  q('btnReviewRetry').disabled=!!state.audioRelease;
+  q('reviewFinal').hidden=!reviewed;
+  q('reviewFinal').textContent=reviewed?t('reviewFinal')(displayPercent(r),r.scored.toFixed(1),r.tol):'';
+  if(r){updateStatus(reviewed?'reviewEnded':'reviewState');}
+  if(state.targetPart)renderTargetSwitchRow();
+  q('reviewPracticeInfo').textContent=t('reviewInfo')();
+  syncCaptureUI();
+  postVL.labels(); if(!q('pitchLive').hidden){resizeCanvas();}
+}
+
+function leavePractice(){
+  discardTakeCapture();
+  if(!state.audioCtx&&!state.running&&!state.preparing&&!state.micStream)return;
+  const active=state.running||state.preparing;
+  stopAll();if(active)resetRoundReview();
+  retirePracticeAudio(state.audioCtx);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leavePractice();});
+window.addEventListener('pagehide',leavePractice);
+
+/* ====================== Init ====================== */
+state.lang = detectLang();
+applyLang();
+onTempoChange();
+</script>
+</body>
+</html>
