@@ -80,7 +80,13 @@
   .config-table th,.config-table td{padding:9px 10px;text-align:center;border:1px solid rgba(234,242,241,0.12);white-space:nowrap;}
   .config-table thead th{color:var(--teal-bright);font-weight:700;background:rgba(255,255,255,0.03);}
   .config-table tbody th{color:var(--paper);font-weight:800;background:rgba(255,255,255,0.02);}
-  .config-table td.is-target-col{background:rgba(232,163,61,0.10);}
+  .config-scroll{overflow-x:auto;}
+  .config-target-label{color:var(--gold);font-size:13px;font-weight:800;margin:0 0 8px;}
+  .config-table td.is-target-col{background:rgba(47,191,170,0.10);}
+  .config-table thead th.is-target-col{background:rgba(47,191,170,0.19);}
+  .config-table tbody tr.is-singing-part th,.config-table tbody tr.is-singing-part td{background:rgba(232,163,61,0.15);}
+  .config-table tbody tr.is-singing-part th{color:var(--gold);}
+  .config-table tbody tr.is-singing-part td.is-target-col{background:rgba(232,163,61,0.28);box-shadow:inset 0 0 0 1px var(--gold);font-weight:800;}
   .config-table td{position:relative;}
   .config-table .note-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;}
   .config-table .tone-degree{position:absolute;top:2px;right:4px;font-size:9px;font-weight:700;color:var(--teal-bright);line-height:1.35;opacity:.85;text-align:right;}
@@ -222,8 +228,8 @@
       <div class="seq-status" id="seqStatus">按「開始」練習；也可以先點聲部或「整個和弦」試聽。</div>
     </div>
     <div class="card">
-      <button type="button" id="btnToggleConfigTable" class="btn btn-ghost btn-sm" onclick="toggleConfigTable()">📋 顯示全曲配置表</button>
-      <div id="configTableWrap" style="display:none;margin-top:12px;overflow-x:auto;"></div>
+      <button type="button" id="btnToggleConfigTable" class="btn btn-ghost btn-sm" aria-controls="configTableWrap" aria-expanded="true" onclick="toggleConfigTable()">📋 隱藏全曲配置表</button>
+      <div id="configTableWrap" style="margin-top:12px;"></div>
     </div>
     <div class="card">
       <canvas id="chart"></canvas>
@@ -241,7 +247,7 @@
   <footer>
     <span id="txtFooter1"></span><br>
     <span id="txtFooter2">台灣合唱音樂中心製作 · Harmony Ears</span><br>
-    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.1</span><br>
+    <span style="opacity:.5;"><span id="txtVersionPrefix">App 版本：</span>v1.1.1</span><br>
     <span>© 2026 TCMC · <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color:inherit">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" style="color:inherit">tcmctw.github.io</a></span>
   </footer>
 </div>
@@ -1100,7 +1106,7 @@ const I18N = {
     seqCountIn:'倒數 4 拍……',
     seqChord:(i,n,roman,part)=>'第 '+i+'/'+n+' 個和弦：'+roman+'　請唱 '+part+'（金色目標）。',
     seqDone:'這條和弦進行唱完了。可以再按「開始」重來一次。',
-    showTable:'📋 顯示全曲配置表', hideTable:'📋 隱藏全曲配置表',
+    showTable:'📋 顯示全曲配置表', hideTable:'📋 隱藏全曲配置表', tableTarget:(part)=>'★ 你要唱：'+part,
     tableNote:'格內：唱名（大字）與音名。右上角：該音是和弦的第幾音（1 根音、3 三音、5 五音、6 六音、7 七音），下方是與十二平均律的音分偏差。按住任一格不放可以聽該音，放開才停；按住最上面一列的羅馬數字可以聽整個和弦。',
     readoutHz:'目前音高', readoutCents:'與目標偏差', readoutJudge:'判定',
     judgeSilent:'靜音', judgeOk:'✓ 準確', judgeHigh:'偏高', judgeLow:'偏低',
@@ -1139,7 +1145,7 @@ const I18N = {
     seqCountIn:'Counting in 4 beats…',
     seqChord:(i,n,roman,part)=>'Chord '+i+'/'+n+': '+roman+' — sing '+part+' (gold target).',
     seqDone:'Progression complete. Press "Start" to go again.',
-    showTable:'📋 Show Voicing Table', hideTable:'📋 Hide Voicing Table',
+    showTable:'📋 Show Voicing Table', hideTable:'📋 Hide Voicing Table', tableTarget:(part)=>'★ You sing: '+part,
     tableNote:'In each cell: solfège syllable (large) and note name. Top right: which chord tone it is (1 root, 3 third, 5 fifth, 6 sixth, 7 seventh) and, below it, the offset from equal temperament in cents. Press and hold any cell to hear that note for as long as you hold it; press and hold a roman numeral in the top row to hear the whole chord.',
     readoutHz:'Current Pitch', readoutCents:'Offset from Target', readoutJudge:'Judgement',
     judgeSilent:'Silent', judgeOk:'✓ In tune', judgeHigh:'Sharp', judgeLow:'Flat',
@@ -1268,7 +1274,9 @@ function switchTarget(part){
 function updateTableBtnLabel(){
   const wrap = document.getElementById('configTableWrap');
   const showing = wrap.style.display !== 'none';
-  document.getElementById('btnToggleConfigTable').textContent = showing ? t('hideTable') : t('showTable');
+  const btn = document.getElementById('btnToggleConfigTable');
+  btn.textContent = showing ? t('hideTable') : t('showTable');
+  btn.setAttribute('aria-expanded', String(showing));
 }
 function toggleConfigTable(){
   const wrap = document.getElementById('configTableWrap');
@@ -1286,14 +1294,16 @@ function renderConfigTable(){
   if(!state.progression || state.tonicOffset==null){ wrap.innerHTML=''; return; }
   const chords = getResolvedChords(state.progression, state.tonicOffset);
   const isMinorKey = isMinorKeyProgression(state.progression);
-  let html = '<table class="config-table"><thead><tr><th></th>';
+  let html = '<p class="config-target-label">'+t('tableTarget')(state.targetPart)+'</p>';
+  html += '<div class="config-scroll"><table class="config-table"><thead><tr><th></th>';
   chords.forEach((c,i)=>{ html += '<th class="'+(i===state.chordIndex?'is-target-col':'')+' tappable-header" data-idx="'+i+'">'+c.roman+'</th>'; });
   html += '</tr></thead><tbody>';
   VOICE_ORDER.forEach(part=>{
-    html += '<tr><th>'+part+(part===state.targetPart?' ★':'')+'</th>';
+    const singing = part===state.targetPart;
+    html += '<tr'+(singing?' class="is-singing-part"':'')+'><th scope="row">'+part+(singing?' ★':'')+'</th>';
     chords.forEach((chord,i)=>{
       const vp = chord.voicing[part];
-      const cls = (i===state.chordIndex?'is-target-col':'')+(part===state.targetPart?' is-target-col':'');
+      const cls = i===state.chordIndex?'is-target-col':'';
       if(!vp){ html += '<td class="'+cls+'">—</td>'; return; }
       const name = noteNameForApproxMidi(midiApproxForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct));
       const solf = solfegeForApproxMidi(midiApproxForVoicing(state.tonicOffset, chord.rootSemitone, chord.quality, vp.func, vp.oct), state.tonicOffset, isMinorKey);
@@ -1305,9 +1315,11 @@ function renderConfigTable(){
     });
     html += '</tr>';
   });
-  html += '</tbody></table>';
+  html += '</tbody></table></div>';
   html += '<div class="note">'+t('tableNote')+'</div>';
+  const scrollLeft = wrap.querySelector('.config-scroll')?.scrollLeft ?? 0;
   wrap.innerHTML = html;
+  wrap.querySelector('.config-scroll').scrollLeft = scrollLeft;
 }
 // tap any cell in the config table to hear that exact voice's note — lets the singer
 // check what they're about to sing before pressing Start at all.
